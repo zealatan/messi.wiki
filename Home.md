@@ -2,7 +2,7 @@ Purpose: Edge AI solutions for 6G
 
 
 0. Literature Review
-- Sementec (Transformer learning- 문제 너무 Heavy하다. )
+- Sementec (Transformer learning- 문제 너무 Heavy하다. ) -> JCSS
 - Deep Learning for Massive MIMO/CSI Feedback
 
 1. Deep Leaning 학습(Python training)
@@ -10,3 +10,5 @@ Purpose: Edge AI solutions for 6G
 
 
 
+Paper 
+Beam Space NOMA and RSMA
