@@ -8,15 +8,15 @@
 ## 1. Deep Leaning 
 * Simplest DNN
 ***********************************************************************
-## 2. FPGA
+## 2. FPGA (Period 4 months)
 * RFNOC
 * IP Unit test Environment Setup
-  * AXI4 LITE
+  * Data Mover using AXI4 LITE (1 month)
     * FSM
     * Counter
-    * BRAM    
-  * AXI4 STREAM
-    * DMA
+    * BRAM       
+  * DMA using AXI4 STREAM (3 months)
+    * DRAM
 ***********************************************************************
 ---
 ## 3. Paper
