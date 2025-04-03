@@ -12,7 +12,11 @@
 * RFNOC
 * IP Unit test Environment Setup
   * AXI4 LITE
+    * FSM
+    * Counter
+    * BRAM    
   * AXI4 STREAM
+    * DMA
 ***********************************************************************
 ---
 ## 3. Paper
