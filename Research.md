@@ -11,8 +11,8 @@
 2. FPGA
 * RFNOC
 * IP Unit test Environment Setup
-* * AXI4 LITE
-* * AXI4 STREAM
+  * AXI4 LITE
+  * AXI4 STREAM
 
 
 
