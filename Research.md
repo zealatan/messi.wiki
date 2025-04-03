@@ -10,6 +10,8 @@
 ***********************************************************************
 ## 2. FPGA (Period 4 months)
 * RFNOC
+  * RFNOCMOD - Gain Control
+  * FFT Integration
 * IP Unit test Environment Setup
   * Data Mover using AXI4 LITE (1 month)
     * FSM
@@ -22,3 +24,4 @@
 ## 3. Paper
 
 Beam Space NOMA and RSMA
+Interference Canclation using Power control in mmWave
