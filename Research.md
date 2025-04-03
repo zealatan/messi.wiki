@@ -6,6 +6,7 @@
 - Deep Learning for Massive MIMO/CSI Feedback
 
 1. Deep Leaning 학습(Python training)
+* Simplest DNN
 쉬운 것부터 차근차근
 
 2. FPGA
