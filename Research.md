@@ -8,7 +8,11 @@
 1. Deep Leaning 학습(Python training)
 쉬운 것부터 차근차근
 
-2. FPGA 학습
+2. FPGA
+* RFNOC
+* IP Unit test Environment Setup
+ * AXI4 LITE
+ * AXI4 STREAM
 
 
 
