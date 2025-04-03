@@ -23,5 +23,5 @@
 ---
 ## 3. Paper
 
-Beam Space NOMA and RSMA
-Interference Canclation using Power control in mmWave
+* Beam Space NOMA and RSMA
+* Interference Canclation using Power control in mmWave
