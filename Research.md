@@ -1,4 +1,4 @@
-Purpose: Edge AI solutions for 6G
+**Edge AI solutions for 6G**
 
 
 0. Literature Review
@@ -6,9 +6,11 @@ Purpose: Edge AI solutions for 6G
 - Deep Learning for Massive MIMO/CSI Feedback
 
 1. Deep Leaning 학습(Python training)
+쉬운 것부터 차근차근
+
 2. FPGA 학습
 
 
 
-Paper 
+**Paper **
 Beam Space NOMA and RSMA
