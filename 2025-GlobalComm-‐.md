@@ -19,3 +19,15 @@ Real-Time Capabilities on GPP?
 If you achieved timing guarantees or synchronized TDD slots correctly using software, that's impressive.
 
 Handling switching latency, reciprocity calibration, or slot alignment without FPGA could be a key contribution.
+
+***
+
+
+**Paper Title Ideas**
+Here are some example titles to spark ideas:
+
+"Software-Defined TDD for mmWave Systems: A GPP-Based Implementation Approach"
+
+"FPGA-Free TDD for Millimeter Wave: Real-Time Processing on General Purpose Processors"
+
+"Enabling Cost-Effective mmWave TDD: A Fully Software-Based Implementation on GPPs"
