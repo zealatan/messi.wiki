@@ -92,8 +92,10 @@ Highlight gap: few/no papers focus on full GPP implementation
 
 **Questions to Sharpen Your Angle**
 If you're down to share more, I can help fine-tune the contribution:
-
 * What hardware/software platform did you use?
+  * Opensource
 * What challenges did you face on GPP (e.g., timing, synchronization)?
+  * Timing, synchronization
 * How did you ensure uplink/downlink slot switching in software?
+  * Spectrum Analyzer
 * Any benchmark comparison with FPGA-based solutions?
