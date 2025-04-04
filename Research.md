@@ -23,5 +23,15 @@
 ---
 ## 3. Paper
 
-* Beam Space NOMA and RSMA
-* Interference Canclation using Power control in mmWave
+* Beam pattern(codebook) optimization for Beam Space in NOMA 
+* Interference Cancellation using Power control in mmWave
+
+
+***********************************************************************
+---
+## 4. Idea
+
+* Edge DNN optimization of FPGA (Pruning or Quantization)
+* Acceleration of SDR by reducing bottleneck blocks
+* Heterogenous system 
+* RSMA in mmWave
