@@ -50,51 +50,41 @@ M. Mezzavilla et al., “End-to-end simulation of 5G mmWave networks,” IEEE Co
 
 ***
 
-Suggested Paper Outline
-Let me give you a quick structure you could follow:
+**Suggested Paper Outline**
 
-1. Abstract
+**1. Abstract**
 One paragraph summary (motivation, approach, result, impact)
 
-2. Introduction
-What is mmWave TDD?
-
-Why is FPGA the norm?
-
-What are the limitations (cost, complexity)?
+**2. Introduction**
+* What is mmWave TDD?
+* Why is FPGA the norm?
+* What are the limitations (cost, complexity)?
 
 Your contribution: GPP-only implementation
 
-3. Related Work
-SDR-based TDD?
-
-FPGA-heavy systems
+**3. Related Work**
+* SDR-based TDD?
+* FPGA-heavy systems
 
 Highlight gap: few/no papers focus on full GPP implementation
 
-4. System Architecture
-Hardware used (e.g., USRP, PCIe interface, etc.)
+**4. System Architecture**
+* Hardware used (e.g., USRP, PCIe interface, etc.)
+* Software stack (e.g., GNU Radio, custom C++, Linux real-time threads?)
 
-Software stack (e.g., GNU Radio, custom C++, Linux real-time threads?)
+**5. TDD Slot Handling**
+* Timing model
+* Reciprocity calibration
+* Beam switching, pilot signaling, frame design
 
-5. TDD Slot Handling
-Timing model
-
-Reciprocity calibration
-
-Beam switching, pilot signaling, frame design
-
-6. Evaluation
-Latency, throughput, switching time
-
-Compare to FPGA-based benchmarks (if available)
-
-CPU usage, scalability
+**6. Evaluation**
+* Latency, throughput, switching time
+* Compare to FPGA-based benchmarks (if available)
+* CPU usage, scalability
 
 7. Discussion
-Trade-offs (e.g., latency vs. flexibility)
-
-Potential applications (research testbeds, edge computing, etc.)
+* Trade-offs (e.g., latency vs. flexibility)
+* Potential applications (research testbeds, edge computing, etc.)
 
 8. Conclusion & Future Work
 
