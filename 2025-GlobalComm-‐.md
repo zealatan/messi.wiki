@@ -81,3 +81,16 @@ Trade-offs (e.g., latency vs. flexibility)
 Potential applications (research testbeds, edge computing, etc.)
 
 8. Conclusion & Future Work
+
+***
+
+Questions to Sharpen Your Angle
+If you're down to share more, I can help fine-tune the contribution:
+
+What hardware/software platform did you use?
+
+What challenges did you face on GPP (e.g., timing, synchronization)?
+
+How did you ensure uplink/downlink slot switching in software?
+
+Any benchmark comparison with FPGA-based solutions?
