@@ -25,7 +25,7 @@
 
 * Beam pattern(codebook) optimization for Beam Space in NOMA 
 * Interference Cancellation using Power control in mmWave
-
+* TDD
 
 ***********************************************************************
 ---
