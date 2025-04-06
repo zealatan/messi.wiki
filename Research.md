@@ -5,7 +5,7 @@
 - Sementec (Transformer learning- 문제 너무 Heavy하다. ) -> JCSS
 - Deep Learning for Massive MIMO/CSI Feedback
 ***********************************************************************
-## 1. Deep Leaning 
+## 1. Deep Leaning (6 개월)
 * Simplest DNN
 ***********************************************************************
 ## 2. FPGA (Period 4 months)
