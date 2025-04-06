@@ -4,6 +4,9 @@
 ## 0. Literature Review
 - Sementec (Transformer learning- 문제 너무 Heavy하다. ) -> JCSS
 - Deep Learning for Massive MIMO/CSI Feedback
+-Digital Signal Processing FPGA
+ Optimization of the block.
+
 ***********************************************************************
 ## 1. Deep Leaning (6 개월)
 * Simplest DNN
