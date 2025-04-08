@@ -219,7 +219,7 @@ Then, it captures S_AXI_AWADDR into axi_awaddr.
 	        end
 	    end 
 	end       
-
+***
 	assign slv_reg_wren = axi_wready && S_AXI_WVALID && axi_awready && S_AXI_AWVALID;
 ***
 	always @( posedge S_AXI_ACLK )
@@ -230,18 +230,18 @@ Then, it captures S_AXI_AWADDR into axi_awaddr.
               //slv_reg1 <= 0; //Not use Write in 0x04 (STATUS, READ Only) 
 	      slv_reg2 <= 0;
 	      slv_reg3 <= 0;
-		  slv_reg4 <= 0;
-		  slv_reg5 <= 0;
-		  slv_reg6 <= 0;
-		  slv_reg7 <= 0;
-		  slv_reg8 <= 0;
-		  slv_reg9 <= 0;
-		  slv_rega <= 0;
-		  slv_regb <= 0;
-		  slv_regc <= 0;
-		  slv_regd <= 0;
-		  slv_rege <= 0;
-		  slv_regf <= 0;
+	      slv_reg4 <= 0;
+	      slv_reg5 <= 0;
+	      slv_reg6 <= 0;
+	      slv_reg7 <= 0;
+	      slv_reg8 <= 0;
+	      slv_reg9 <= 0;
+	      slv_rega <= 0;
+	      slv_regb <= 0;
+	      slv_regc <= 0;
+	      slv_regd <= 0;
+	      slv_rege <= 0;
+	      slv_regf <= 0;
 	    end 
 	  else begin
 	    if (slv_reg_wren)
@@ -328,17 +328,17 @@ Then, it captures S_AXI_AWADDR into axi_awaddr.
 	                      slv_reg2 <= slv_reg2;
 	                      slv_reg3 <= slv_reg3;
 			      slv_reg4 <= slv_reg4;
-						  slv_reg5 <= slv_reg5;
-						  slv_reg6 <= slv_reg6;
-						  slv_reg7 <= slv_reg7;
-						  slv_reg8 <= slv_reg8;
-						  slv_reg9 <= slv_reg9;
-						  slv_rega <= slv_rega;
-						  slv_regb <= slv_regb;
-						  slv_regc <= slv_regc;
-						  slv_regd <= slv_regd;
-						  slv_rege <= slv_rege;
-						  slv_regf <= slv_regf;
+			      slv_reg5 <= slv_reg5;
+			      slv_reg6 <= slv_reg6;
+			      slv_reg7 <= slv_reg7;
+			      slv_reg8 <= slv_reg8;
+			      slv_reg9 <= slv_reg9;
+			      slv_rega <= slv_rega;
+			      slv_regb <= slv_regb;
+			      slv_regc <= slv_regc;
+			      slv_regd <= slv_regd;
+			      slv_rege <= slv_rege;
+			      slv_regf <= slv_regf;
 	                    end
 	        endcase
 	      end
@@ -486,6 +486,7 @@ Then, it captures S_AXI_AWADDR into axi_awaddr.
 
 ***
 	assign slv_reg_rden = axi_arready & S_AXI_ARVALID & ~axi_rvalid;
+***
 	always @(*)
 	begin
 	      // Address decoding for reading registers
@@ -493,10 +494,10 @@ Then, it captures S_AXI_AWADDR into axi_awaddr.
 	        4'h0   : reg_data_out <= slv_reg0;
 	        4'h1   : reg_data_out <= slv_reg1;
 	        4'h2   : reg_data_out <= slv_reg2;
-	        4'h3   : reg_data_out <= mem0_q1[C_S_AXI_DATA_WIDTH-1:0]; // (lab12) from bram0 out
+	        4'h3   : reg_data_out <= mem0_q1[C_S_AXI_DATA_WIDTH-1:0]; //  from bram0 out
 	        //4'h3   : reg_data_out <= slv_reg3;
 	        4'h4   : reg_data_out <= slv_reg4;
-	        4'h5   : reg_data_out <= mem1_q1[C_S_AXI_DATA_WIDTH-1:0]; // (lab16) from bram1 out
+	        4'h5   : reg_data_out <= mem1_q1[C_S_AXI_DATA_WIDTH-1:0]; // from bram1 out
 	        //4'h5   : reg_data_out <= slv_reg5;
 	        //4'h6   : reg_data_out <= slv_reg6;
 	        //4'h7   : reg_data_out <= slv_reg7;
@@ -525,11 +526,7 @@ Then, it captures S_AXI_AWADDR into axi_awaddr.
 	    end 
 	  else
 	    begin    
-	      // When there is a valid read address (S_AXI_ARVALID) with 
-	      // acceptance of read address by the slave (axi_arready), 
-	      // output the read dada 
-	      //if (slv_reg_rden)
-	      if (slv_reg_rden_d) // (lab12) 1 cycle delay, read valid from memory
+	      if (slv_reg_rden_d) // 1 cycle delay, read valid from memory
 	        begin
 	          axi_rdata <= reg_data_out;     // register read data
 	        end   
