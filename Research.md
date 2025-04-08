@@ -16,6 +16,8 @@
   * RFNOCMOD - Gain Control
   * FFT Integration
 * IP Unit test Environment Setup
+![image](https://github.com/user-attachments/assets/65681755-fc94-4f04-820b-c99c4369c491)
+
   * Data Mover using AXI4 LITE (1 month)
     * FSM
     * Counter
