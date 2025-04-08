@@ -133,10 +133,6 @@
 	assign S_AXI_RRESP	= axi_rresp;
 	//assign S_AXI_RVALID	= axi_rvalid;
 	assign S_AXI_RVALID	= axi_rvalid_d; // () delay 1 cycle from bram read
-	// Implement axi_awready generation
-	// axi_awready is asserted for one S_AXI_ACLK clock cycle when both
-	// S_AXI_AWVALID and S_AXI_WVALID are asserted. axi_awready is
-	// de-asserted when reset is low.
 ***
 	always @( posedge S_AXI_ACLK )
 	begin
@@ -149,10 +145,6 @@
 	    begin    
 	      if (~axi_awready && S_AXI_AWVALID && S_AXI_WVALID && aw_en)
 	        begin
-	          // slave is ready to accept write address when 
-	          // there is a valid write address and write data
-	          // on the write address and data bus. This design 
-	          // expects no outstanding transactions. 
 	          axi_awready <= 1'b1;
 	          aw_en <= 1'b0;
 	        end
@@ -167,11 +159,7 @@
 	        end
 	    end 
 	end       
-
-	// Implement axi_awaddr latching
-	// This process is used to latch the address when both 
-	// S_AXI_AWVALID and S_AXI_WVALID are valid. 
-
+***
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
@@ -188,11 +176,7 @@
 	    end 
 	end       
 
-	// Implement axi_wready generation
-	// axi_wready is asserted for one S_AXI_ACLK clock cycle when both
-	// S_AXI_AWVALID and S_AXI_WVALID are asserted. axi_wready is 
-	// de-asserted when reset is low. 
-
+***
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
@@ -203,10 +187,6 @@
 	    begin    
 	      if (~axi_wready && S_AXI_WVALID && S_AXI_AWVALID && aw_en )
 	        begin
-	          // slave is ready to accept write data when 
-	          // there is a valid write address and write data
-	          // on the write address and data bus. This design 
-	          // expects no outstanding transactions. 
 	          axi_wready <= 1'b1;
 	        end
 	      else
@@ -216,13 +196,6 @@
 	    end 
 	end       
 
-	// Implement memory mapped register select and write logic generation
-	// The write data is accepted and written to memory mapped registers when
-	// axi_awready, S_AXI_WVALID, axi_wready and S_AXI_WVALID are asserted. Write strobes are used to
-	// select byte enables of slave registers while writing.
-	// These registers are cleared when reset (active low) is applied.
-	// Slave register write enable is asserted when valid address and data are available
-	// and the slave is ready to accept the write address and write data.
 	assign slv_reg_wren = axi_wready && S_AXI_WVALID && axi_awready && S_AXI_AWVALID;
 ***
 	always @( posedge S_AXI_ACLK )
@@ -230,7 +203,7 @@
 	  if ( S_AXI_ARESETN == 1'b0 )
 	    begin
 	      slv_reg0 <= 0;
-//	      slv_reg1 <= 0; // (lab10) Not use Write in 0x04 (STATUS, READ Only) 
+              //slv_reg1 <= 0; // (lab10) Not use Write in 0x04 (STATUS, READ Only) 
 	      slv_reg2 <= 0;
 	      slv_reg3 <= 0;
 		  slv_reg4 <= 0;
@@ -258,13 +231,7 @@
 	                slv_reg0[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
 	              end  
 			  // (lab10) Not use Write in 0x04 (STATUS, READ Only)
-//	          4'h1:
-//	            for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
-//	              if ( S_AXI_WSTRB[byte_index] == 1 ) begin
-//	                // Respective byte enables are asserted as per write strobes 
-//	                // Slave register 1
-//	                slv_reg1[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
-//	              end  
+
 	          4'h2:
 	            for ( byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1 )
 	              if ( S_AXI_WSTRB[byte_index] == 1 ) begin
@@ -365,7 +332,7 @@
 	              end
 	          default : begin
 	                      slv_reg0 <= slv_reg0;
-//	                      slv_reg1 <= slv_reg1; // (lab10) Not use Write in 0x04 (STATUS, READ Only)
+	                     //slv_reg1 <= slv_reg1; // (lab10) Not use Write in 0x04 (STATUS, READ Only)
 	                      slv_reg2 <= slv_reg2;
 	                      slv_reg3 <= slv_reg3;
 						  slv_reg4 <= slv_reg4;
@@ -422,7 +389,7 @@
 			slv_reg_rden_d	<= slv_reg_rden;
 	    end 
 	end
-
+***
 	// () Assgin Memory I/F
 	assign mem0_addr1 	= mem0_addr_cnt[MEM0_ADDR_WIDTH-1:0]			; 
 	assign mem0_ce1		= mem0_data_write_hit || mem0_data_read_hit		;
