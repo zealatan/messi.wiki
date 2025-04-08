@@ -432,7 +432,7 @@
 	      end
 	  end
 	end    
-
+***
 	// () AXI4-Lite Read / Write Condition 
 	wire clk = S_AXI_ACLK;
 	wire reset_n = S_AXI_ARESETN;
@@ -537,7 +537,7 @@
 	        end
 	    end
 	end   
-
+***
 	// Implement axi_arready generation
 	// axi_arready is asserted for one S_AXI_ACLK clock cycle when
 	// S_AXI_ARVALID is asserted. axi_awready is 
@@ -633,7 +633,7 @@
 	        default : reg_data_out <= 0;
 	      endcase
 	end
-
+***
 	// Output register or memory read data
 	always @( posedge S_AXI_ACLK )
 	begin
