@@ -20,6 +20,7 @@
 		parameter integer C_S_AXI_DATA_WIDTH	= 32,  // Width of S_AXI data bus
 		parameter integer C_S_AXI_ADDR_WIDTH	= 6   // Width of S_AXI address bus
 	)
+`
 ***
 	(
 		// Users to add ports here
@@ -537,7 +538,7 @@
 	// else. keep status
 	end
 ***
-	always @(posedge clk) begin 
+`	always @(posedge clk) begin 
     	if(!reset_n) begin // sync reset_n
     	    slv_reg1 <= 32'b0;  
     	end else begin
