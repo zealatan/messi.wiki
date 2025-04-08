@@ -43,7 +43,7 @@
 		input 		[MEM1_DATA_WIDTH-1:0]  	mem1_q1,
 		output		[MEM1_DATA_WIDTH-1:0] 	mem1_d1,
 
-// () result for 4 core
+                // () result for 4 core
 		input		[MEM0_DATA_WIDTH-1:0]  	result_0,
 		input		[MEM0_DATA_WIDTH-1:0]  	result_1,
 		input		[MEM0_DATA_WIDTH-1:0]  	result_2,
