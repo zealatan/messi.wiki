@@ -92,12 +92,12 @@
 	reg  	axi_rvalid_d; // () delay 1 cycle from bram read
 
 	localparam integer ADDR_LSB = (C_S_AXI_DATA_WIDTH/32) + 1;
-	localparam integer OPT_MEM_ADDR_BITS = 1 + 2; // (lab16) modified 1 -> 3, because we use #16 reg
+	localparam integer OPT_MEM_ADDR_BITS = 1 + 2; // modified 1 -> 3, because we use #16 reg
 	//----------------------------------------------
 	//-- Signals for user logic register space example
 	//------------------------------------------------
 	//-- Number of Slave Registers 16
-	//(lab13) Added regs from 4 to 16 to use for next lab
+	//Added regs from 4 to 16 to use for next lab
 	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg0;
 	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg1;
 	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg2;
@@ -115,14 +115,12 @@
 	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_rege;
 	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_regf;
 
-
-
 	wire	 slv_reg_rden;
 	wire	 slv_reg_wren;
 	reg [C_S_AXI_DATA_WIDTH-1:0]	 reg_data_out;
 	integer	 byte_index;
 	reg	 aw_en;
-
+***
 	// I/O Connections assignments
 
 	assign S_AXI_AWREADY	= axi_awready;
@@ -346,7 +344,7 @@
 	        mem0_addr_cnt <= mem0_addr_cnt + 1;
 		end
 	end
-
+***
 	// () delay 1 cycle, read valid from memory
 	reg slv_reg_rden_d;
 	always @(posedge clk or negedge reset_n) begin
@@ -364,7 +362,7 @@
 	assign mem0_ce1		= mem0_data_write_hit || mem0_data_read_hit		;
 	assign mem0_we1		= mem0_data_write_hit 							;
 	assign mem0_d1		= mem0_data_reg									;
-
+***
 	//////////////////// () copy from lab12 code. modify name mem0 to mem1 //////////////
 	// () AXI4-Lite Read / Write Condition 
 	wire [C_S_AXI_ADDR_WIDTH-1:0]   mem1_axi_addr = 'h10; // will be modified  Reg map
@@ -394,7 +392,7 @@
 	assign mem1_we1		= mem1_data_write_hit 							;
 	assign mem1_d1		= mem1_data_reg									;
 
-
+***
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
@@ -406,15 +404,12 @@
 	    begin    
 	      if (axi_awready && S_AXI_AWVALID && ~axi_bvalid && axi_wready && S_AXI_WVALID)
 	        begin
-	          // indicates a valid write response is available
 	          axi_bvalid <= 1'b1;
 	          axi_bresp  <= 2'b0; // 'OKAY' response 
 	        end                   // work error responses in future
 	      else
 	        begin
 	          if (S_AXI_BREADY && axi_bvalid) 
-	            //check if bready is asserted while bvalid is high) 
-	            //(there is a possibility that bready is always asserted high)   
 	            begin
 	              axi_bvalid <= 1'b0; 
 	            end  
@@ -433,9 +428,7 @@
 	    begin    
 	      if (~axi_arready && S_AXI_ARVALID)
 	        begin
-	          // indicates that the slave has acceped the valid read address
 	          axi_arready <= 1'b1;
-	          // Read address latching
 	          axi_araddr  <= S_AXI_ARADDR;
 	        end
 	      else
@@ -457,13 +450,11 @@
 	    begin    
 	      if (axi_arready && S_AXI_ARVALID && ~axi_rvalid)
 	        begin
-	          // Valid read data is available at the read data bus
 	          axi_rvalid <= 1'b1;
 	          axi_rresp  <= 2'b0; // 'OKAY' response
 	        end   
 	      else if (axi_rvalid && S_AXI_RREADY)
 	        begin
-	          // Read data is accepted by the master
 	          axi_rvalid <= 1'b0;
 	        end                
 	    end
@@ -520,7 +511,7 @@
 	        end   
 	    end
 	end    
-
+***
 	// () Add user logic here
 	
 	// tick gen o_run
@@ -550,7 +541,7 @@
 		end  
 	// else. keep status
 	end
-
+***
 	always @(posedge clk) begin 
     	if(!reset_n) begin // sync reset_n
     	    slv_reg1 <= 32'b0;  
