@@ -22,6 +22,7 @@
     * FSM
     * Counter
     * BRAM
+![image](https://github.com/user-attachments/assets/bae9672e-2fbd-4674-9cb0-cf193e475f2f)
 
 
 ![image](https://github.com/user-attachments/assets/9c3cd155-c93f-4dc2-8530-1b53902e5860)
