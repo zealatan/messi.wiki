@@ -19,7 +19,11 @@
   * Data Mover using AXI4 LITE (1 month)
     * FSM
     * Counter
-    * BRAM       
+    * BRAM
+
+
+![image](https://github.com/user-attachments/assets/9c3cd155-c93f-4dc2-8530-1b53902e5860)
+       
   * DMA using AXI4 STREAM (3 months)
     * DRAM
 ***********************************************************************
