@@ -273,6 +273,43 @@ Then, it captures S_AXI_AWADDR into axi_awaddr.
 	  end
 	end    
 ***
+Condition: if (slv_reg_wren)
+
+Indicates a write enable signal is active, usually derived from AWVALID, WVALID, and address decoding logic.
+
+Address decode using a case statement:
+
+
+case (axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB])
+This selects which register to write based on the word address. Byte addresses are converted to word addresses by ignoring the lower ADDR_LSB bits.
+
+ADDR_LSB is usually 2 for 32-bit AXI (4 bytes per word).
+
+OPT_MEM_ADDR_BITS defines how many word-aligned registers you have (e.g., 4 bits = 16 registers max).
+
+Case 4'h0 → slv_reg0 selected
+
+Loop over bytes:
+
+
+for (byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1)
+This handles each byte of the write data individually.
+
+Write strobe check:
+
+
+
+if (S_AXI_WSTRB[byte_index] == 1)
+Only update the byte if the write strobe bit is set.
+
+AXI uses WSTRB to allow byte-wise write granularity.
+
+Byte-wise assignment using part-select:
+
+
+slv_reg0[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
+This is a bit-slice assignment, where +: means “select 8 bits starting from (byte_index*8).”
+***
 	**// () AXI4-Lite Read / Write Condition **
 	wire clk = S_AXI_ACLK;
 	wire reset_n = S_AXI_ARESETN;
