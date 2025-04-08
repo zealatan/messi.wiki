@@ -1,7 +1,7 @@
 `
 `timescale 1 ns / 1 ps
 
-	module myip_v1_0_S00_AXI #
+	module myip_AXI #
 	(
 		// () Users to add parameters here
 		parameter CNT_BIT = 31,
@@ -30,21 +30,21 @@
 		input   		i_running,
 		input			i_done,
 
-		// () Memory I/F
+		**// () Memory I/F**
 		output		[MEM0_ADDR_WIDTH-1:0] 	mem0_addr1,
 		output		 			mem0_ce1,
 		output		 			mem0_we1,
 		input 		[MEM0_DATA_WIDTH-1:0]  	mem0_q1,
 		output		[MEM0_DATA_WIDTH-1:0] 	mem0_d1,
 
-		// () Memory I/F
+		**// () Memory I/F**
 		output		[MEM1_ADDR_WIDTH-1:0] 	mem1_addr1,
 		output		 			mem1_ce1,
 		output		 			mem1_we1,
 		input 		[MEM1_DATA_WIDTH-1:0]  	mem1_q1,
 		output		[MEM1_DATA_WIDTH-1:0] 	mem1_d1,
 
-                // () result for 4 core
+                **// () result for 4 core**
 		input		[MEM0_DATA_WIDTH-1:0]  	result_0,
 		input		[MEM0_DATA_WIDTH-1:0]  	result_1,
 		input		[MEM0_DATA_WIDTH-1:0]  	result_2,
@@ -78,7 +78,7 @@
 		input wire  S_AXI_RREADY
 	);
 ***
-	// AXI4LITE signals
+	**// AXI4LITE signals**
 	reg [C_S_AXI_ADDR_WIDTH-1 : 0] 	axi_awaddr;
 	reg  	axi_awready;
 	reg  	axi_wready;
@@ -147,7 +147,7 @@
 	          axi_awready <= 1'b1;
 	          aw_en <= 1'b0;
 	        end
-	        else if (S_AXI_BREADY && axi_bvalid)
+	        else if (**S_AXI_BREADY** && **axi_bvalid**)
 	            begin
 	              aw_en <= 1'b1;
 	              axi_awready <= 1'b0;
@@ -169,7 +169,6 @@
 	    begin    
 	      if (~axi_awready && S_AXI_AWVALID && S_AXI_WVALID && aw_en)
 	        begin
-	          // Write Address latching 
 	          axi_awaddr <= S_AXI_AWADDR;
 	        end
 	    end 
@@ -202,7 +201,7 @@
 	  if ( S_AXI_ARESETN == 1'b0 )
 	    begin
 	      slv_reg0 <= 0;
-              //slv_reg1 <= 0; // (lab10) Not use Write in 0x04 (STATUS, READ Only) 
+              //slv_reg1 <= 0; //Not use Write in 0x04 (STATUS, READ Only) 
 	      slv_reg2 <= 0;
 	      slv_reg3 <= 0;
 		  slv_reg4 <= 0;
@@ -299,10 +298,10 @@
 	              end
 	          default : begin
 	                      slv_reg0 <= slv_reg0;
-	                     //slv_reg1 <= slv_reg1; // (lab10) Not use Write in 0x04 (STATUS, READ Only)
+	                     //slv_reg1 <= slv_reg1; // Not use Write in 0x04 (STATUS, READ Only)
 	                      slv_reg2 <= slv_reg2;
 	                      slv_reg3 <= slv_reg3;
-						  slv_reg4 <= slv_reg4;
+			      slv_reg4 <= slv_reg4;
 						  slv_reg5 <= slv_reg5;
 						  slv_reg6 <= slv_reg6;
 						  slv_reg7 <= slv_reg7;
@@ -320,7 +319,7 @@
 	  end
 	end    
 ***
-	// () AXI4-Lite Read / Write Condition 
+	**// () AXI4-Lite Read / Write Condition **
 	wire clk = S_AXI_ACLK;
 	wire reset_n = S_AXI_ARESETN;
 
@@ -333,7 +332,7 @@
 	wire mem0_data_read_hit = slv_reg_rden && (axi_araddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB] == mem0_axi_data[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]);
 
 ***
-	// () Address conunter to BRAM
+	**// () Address conunter to BRAM**
 	reg	[MEM0_ADDR_WIDTH-1:0] mem0_addr_cnt;
 	always @(posedge clk or negedge reset_n) begin
 	    if(!reset_n) begin
@@ -345,7 +344,7 @@
 		end
 	end
 ***
-	// () delay 1 cycle, read valid from memory
+	**// () delay 1 cycle, read valid from memory**
 	reg slv_reg_rden_d;
 	always @(posedge clk or negedge reset_n) begin
 	    if(!reset_n) begin
@@ -357,14 +356,13 @@
 	    end 
 	end
 ***
-	// () Assgin Memory I/F
+	**// () Assgin Memory I/F**
 	assign mem0_addr1 	= mem0_addr_cnt[MEM0_ADDR_WIDTH-1:0]			; 
 	assign mem0_ce1		= mem0_data_write_hit || mem0_data_read_hit		;
 	assign mem0_we1		= mem0_data_write_hit 							;
 	assign mem0_d1		= mem0_data_reg									;
 ***
-	//////////////////// () copy from lab12 code. modify name mem0 to mem1 //////////////
-	// () AXI4-Lite Read / Write Condition 
+	**// () AXI4-Lite Read / Write Condition **
 	wire [C_S_AXI_ADDR_WIDTH-1:0]   mem1_axi_addr = 'h10; // will be modified  Reg map
 	wire [C_S_AXI_ADDR_WIDTH-1:0]   mem1_axi_data = 'h14; // will be modified
 	wire [C_S_AXI_DATA_WIDTH-1:0]	mem1_addr_reg = S_AXI_WDATA;  // MEM1_ADDR_COUNT
@@ -374,7 +372,7 @@
 	wire mem1_data_read_hit = slv_reg_rden && (axi_araddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB] == mem1_axi_data[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB]);
 
 ***
-	// () Address conunter to BRAM
+	**// () Address conunter to BRAM**
 	reg	[MEM1_ADDR_WIDTH-1:0] mem1_addr_cnt;
 	always @(posedge clk or negedge reset_n) begin
 	    if(!reset_n) begin
@@ -386,7 +384,7 @@
 		end
 	end
 ***
-	// () Assgin Memory I/F
+	**// () Assgin Memory I/F**
 	assign mem1_addr1 	= mem1_addr_cnt[MEM1_ADDR_WIDTH-1:0]			; 
 	assign mem1_ce1		= mem1_data_write_hit || mem1_data_read_hit		;
 	assign mem1_we1		= mem1_data_write_hit 							;
@@ -492,7 +490,7 @@
 	      endcase
 	end
 ***
-	// Output register or memory read data
+	**// Output register or memory read data**
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
@@ -512,9 +510,6 @@
 	    end
 	end    
 ***
-	// () Add user logic here
-	
-	// tick gen o_run
 	reg r_run;
 	always @(posedge clk) begin 
     	if(!reset_n) begin // sync reset_n
@@ -552,7 +547,6 @@
 			// no use [31:3]
 		end 
 	end
-	// User logic ends
 
 	endmodule
 `
