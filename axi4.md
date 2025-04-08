@@ -134,6 +134,8 @@
 	//assign S_AXI_RVALID	= axi_rvalid;
 	assign S_AXI_RVALID	= axi_rvalid_d; // () delay 1 cycle from bram read
 ***
+
+
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
@@ -159,6 +161,17 @@
 	        end
 	    end 
 	end       
+***
+What this block does:
+It handles the axi_awready signal, which tells the master that the slave is ready to accept a write address.
+
+It uses aw_en as a gating mechanism to ensure one transaction at a time.
+
+Resets all relevant signals when S_AXI_ARESETN is low.
+
+Sets axi_awready high when a valid write address and write data are present, and aw_en is high.
+
+Waits for the write response (B channel) to be acknowledged (S_AXI_BREADY and axi_bvalid) before allowing another write address.
 ***
 	always @( posedge S_AXI_ACLK )
 	begin
