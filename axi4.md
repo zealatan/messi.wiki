@@ -229,17 +229,7 @@ Then, it captures S_AXI_AWADDR into axi_awaddr.
 	      slv_reg0 <= 0;
               //slv_reg1 <= 0; //Not use Write in 0x04 (STATUS, READ Only) 
 	      slv_reg2 <= 0;
-	      slv_reg3 <= 0;
-	      slv_reg4 <= 0;
-	      slv_reg5 <= 0;
-	      slv_reg6 <= 0;
-	      slv_reg7 <= 0;
-	      slv_reg8 <= 0;
-	      slv_reg9 <= 0;
-	      slv_rega <= 0;
-	      slv_regb <= 0;
-	      slv_regc <= 0;
-	      slv_regd <= 0;
+                  ...
 	      slv_rege <= 0;
 	      slv_regf <= 0;
 	    end 
@@ -274,17 +264,7 @@ Then, it captures S_AXI_AWADDR into axi_awaddr.
 	                      slv_reg0 <= slv_reg0;
 	                     //slv_reg1 <= slv_reg1; // Not use Write in 0x04 (STATUS, READ Only)
 	                      slv_reg2 <= slv_reg2;
-	                      slv_reg3 <= slv_reg3;
-			      slv_reg4 <= slv_reg4;
-			      slv_reg5 <= slv_reg5;
-			      slv_reg6 <= slv_reg6;
-			      slv_reg7 <= slv_reg7;
-			      slv_reg8 <= slv_reg8;
-			      slv_reg9 <= slv_reg9;
-			      slv_rega <= slv_rega;
-			      slv_regb <= slv_regb;
-			      slv_regc <= slv_regc;
-			      slv_regd <= slv_regd;
+                                       ...
 			      slv_rege <= slv_rege;
 			      slv_regf <= slv_regf;
 	                    end
