@@ -187,7 +187,19 @@ Waits for the write response (B channel) to be acknowledged (S_AXI_BREADY and ax
 	        end
 	    end 
 	end       
+***
+What this block does:
+On reset (S_AXI_ARESETN == 0), it clears axi_awaddr.
 
+When:
+
+The slave is not ready to accept a new address (~axi_awready)
+
+The master presents valid write address and write data (S_AXI_AWVALID && S_AXI_WVALID)
+
+The slave is enabled to accept a new address (aw_en)
+
+Then, it captures S_AXI_AWADDR into axi_awaddr.
 ***
 	always @( posedge S_AXI_ACLK )
 	begin
