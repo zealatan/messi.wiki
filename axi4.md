@@ -20,6 +20,7 @@
 		parameter integer C_S_AXI_DATA_WIDTH	= 32,  // Width of S_AXI data bus
 		parameter integer C_S_AXI_ADDR_WIDTH	= 6   // Width of S_AXI address bus
 	)
+***
 	(
 		// Users to add ports here
 		// () Users to add ports here
@@ -393,11 +394,6 @@
 	assign mem1_we1		= mem1_data_write_hit 							;
 	assign mem1_d1		= mem1_data_reg									;
 
-	// Implement write response logic generation
-	// The write response and response valid signals are asserted by the slave 
-	// when axi_wready, S_AXI_WVALID, axi_wready and S_AXI_WVALID are asserted.  
-	// This marks the acceptance of address and indicates the status of 
-	// write transaction.
 
 	always @( posedge S_AXI_ACLK )
 	begin
@@ -426,13 +422,6 @@
 	    end
 	end   
 ***
-	// Implement axi_arready generation
-	// axi_arready is asserted for one S_AXI_ACLK clock cycle when
-	// S_AXI_ARVALID is asserted. axi_awready is 
-	// de-asserted when reset (active low) is asserted. 
-	// The read address is also latched when S_AXI_ARVALID is 
-	// asserted. axi_araddr is reset to zero on reset assertion.
-
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
@@ -543,7 +532,7 @@
             r_run <= slv_reg0[CNT_BIT];
 		end 
 	end
-	
+***	
 	assign o_run 		= (r_run == 1'b0) && (slv_reg0[CNT_BIT] == 1'b1) ; // Posedge 1 tick
 	assign o_num_cnt 	= slv_reg0[CNT_BIT-1:0]; 	// 30:0
 
