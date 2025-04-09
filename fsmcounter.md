@@ -7,19 +7,19 @@ wire 			o_idle;
 wire 			o_running;
 wire 			o_done;
 ***
-// clk gen
+
 always
     #5 clk = ~clk;
 
 initial begin
-//initialize value
+
 $display("initialize value [%d]", $time);
     reset_n <= 1;
     clk     <= 0;
 	i_run 	<= 0;
 	i_num_cnt <= 0;
 	
-// reset_n gen
+
 $display("Reset! [%d]", $time);
 # 100
     reset_n <= 0;
@@ -44,7 +44,7 @@ $display("Finish! [%d]", $time);
 $finish;
 end
 ***
-// Call DUT
+
 fsm_counter_test u_fsm_counter_test(
     .clk 			(clk),
     .reset_n 		(reset_n),
@@ -67,21 +67,18 @@ module fsm_counter_test(
 	output   		o_running,
 	output reg		o_done
     );
-/////// Local Param. to define state ////////
+
 localparam S_IDLE	= 2'b00;
 localparam S_RUN	= 2'b01;
 localparam S_DONE  	= 2'b10;
 
-/////// Type ////////
 reg [1:0] c_state; // Current state  (F/F)
 reg [1:0] n_state; // Next state (Variable in Combinational Logic)
-
-//wire	  is_done = 1'b1; // TODO to use signal, if core's state is done. (to use next chapter.) 
 wire	  is_done;
 ***
 /////// Main ////////
 
-// Step 1. always block to update state 
+
 always @(posedge clk or negedge reset_n) begin
     if(!reset_n) begin
 		c_state <= S_IDLE;
@@ -90,8 +87,6 @@ always @(posedge clk or negedge reset_n) begin
     end
 end
 ***
-// Step 2. always block to compute n_state
-//always @(c_state or i_run or is_done) 
 always @(*) 
 begin
 	n_state = S_IDLE; // To prevent Latch.
@@ -106,8 +101,6 @@ begin
 	endcase
 end 
 ***
-// Step 3.  always block to compute output
-//always @(c_state) 
 always @(*) // always block to compute output
 begin
 	o_done = 0; // To prevent Latch.
@@ -116,13 +109,10 @@ begin
 	endcase
 end
 ***
-// Added to communicate with control signals.
 assign o_idle 		= (c_state == S_IDLE);
 assign o_running 	= (c_state == S_RUN);
 
-/
  ***
-// Step 4. Registering (Capture) number of Count
 reg [6:0] num_cnt;  
 always @(posedge clk or negedge reset_n) begin
     if(!reset_n) begin
@@ -134,7 +124,6 @@ always @(posedge clk or negedge reset_n) begin
 	end
 end
 ***
-// Step 5. Core (Counter) 
 reg [6:0] cnt_always;  
 assign is_done = o_running && (cnt_always == num_cnt-1);
 
