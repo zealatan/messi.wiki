@@ -1,4 +1,6 @@
+`
 `timescale 1ns / 1ps
+
 module tb_fsm_counter_test;
 reg clk , reset_n;
 reg 			i_run;
@@ -6,6 +8,7 @@ reg  [6:0]		i_num_cnt;
 wire 			o_idle;
 wire 			o_running;
 wire 			o_done;
+
 ***
 
 always
@@ -16,8 +19,8 @@ initial begin
 $display("initialize value [%d]", $time);
     reset_n <= 1;
     clk     <= 0;
-	i_run 	<= 0;
-	i_num_cnt <= 0;
+    i_run   <= 0;
+    i_num_cnt <= 0;
 	
 
 $display("Reset! [%d]", $time);
@@ -138,3 +141,4 @@ always @(posedge clk or negedge reset_n) begin
 end
 
 endmodule
+`
