@@ -20,6 +20,8 @@
 
   * Data Mover using AXI4 LITE (1 month)
     * FSM
+![image](https://github.com/user-attachments/assets/14640de5-5a6e-41fe-adb1-d45ba62c9c33)
+
     * Counter
     * BRAM
 ![image](https://github.com/user-attachments/assets/bae9672e-2fbd-4674-9cb0-cf193e475f2f)
