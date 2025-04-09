@@ -28,6 +28,7 @@
 ![image](https://github.com/user-attachments/assets/bae9672e-2fbd-4674-9cb0-cf193e475f2f)
 ![image](https://github.com/user-attachments/assets/9c3cd155-c93f-4dc2-8530-1b53902e5860)
 ![image](https://github.com/user-attachments/assets/62b0c30f-df5f-42e4-9b15-ca1f957db689)
+![image](https://github.com/user-attachments/assets/5121971b-af98-4fd5-aa4d-f9664a0e693f)
 
        
   * DMA using AXI4 STREAM (3 months)
