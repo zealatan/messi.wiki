@@ -1,28 +1,50 @@
- 
 `timescale 1ns / 1ps
-module fsm_counter_test(
-    input 			clk,
-    input 			reset_n,
-	input 			i_run,
-	input  [6:0]	i_num_cnt,
-	output   		o_idle,
-	output   		o_running,
-	output reg		o_done
+module simple_bram_ctrl
+// Param
+#(
+	parameter DWIDTH = 16,
+	parameter AWIDTH = 12,
+	parameter MEM_SIZE = 3840
+)
+
+(
+    input 				clk,
+    input 				reset_n,
+	input 				i_run,
+	input  [AWIDTH-1:0]	i_num_cnt,
+	output   			o_idle,
+	output   			o_write,
+	output   			o_read,
+	output  			o_done,
+
+// Memory I/F
+	output[AWIDTH-1:0] 	addr0,
+	output 				ce0,
+	output 				we0,
+	input [DWIDTH-1:0]  q0,
+	output[DWIDTH-1:0] 	d0,
+
+// output read value from BRAM
+	output 				o_valid,
+	output[DWIDTH-1:0] 	o_mem_data
+
     );
+***
+
 /////// Local Param. to define state ////////
 localparam S_IDLE	= 2'b00;
-localparam S_RUN	= 2'b01;
-localparam S_DONE  	= 2'b10;
+localparam S_WRITE	= 2'b01;
+localparam S_READ	= 2'b10;
+localparam S_DONE  	= 2'b11;
 
 /////// Type ////////
 reg [1:0] c_state; // Current state  (F/F)
 reg [1:0] n_state; // Next state (Variable in Combinational Logic)
-
-//wire	  is_done = 1'b1; // TODO to use signal, if core's state is done. (to use next chapter.) 
-wire	  is_done;
+wire	  is_write_done;
+wire	  is_read_done;
 
 /////// Main ////////
-
+***
 // Step 1. always block to update state 
 always @(posedge clk or negedge reset_n) begin
     if(!reset_n) begin
@@ -31,41 +53,32 @@ always @(posedge clk or negedge reset_n) begin
 		c_state <= n_state;
     end
 end
-
+***
 // Step 2. always block to compute n_state
 //always @(c_state or i_run or is_done) 
 always @(*) 
 begin
-	n_state = S_IDLE; // To prevent Latch.
+	n_state = c_state; // To prevent Latch.
 	case(c_state)
-	S_IDLE: if(i_run)
-				n_state = S_RUN;
-	S_RUN : if(is_done)
+	S_IDLE	: if(i_run)
+				n_state = S_WRITE;
+	S_WRITE : if(is_write_done)
+				n_state = S_READ;
+	S_READ  : if(is_read_done)
 				n_state = S_DONE;
-			else 
-				n_state = S_RUN; // Sorry to Everyone! Matbi is a human. u.u Fixed Bug!! To wait is_done.
-	S_DONE: n_state = S_IDLE;
+	S_DONE	: n_state = S_IDLE;
 	endcase
 end 
-
+***
 // Step 3.  always block to compute output
-//always @(c_state) 
-always @(*) // always block to compute output
-begin
-	o_done = 0; // To prevent Latch.
-	case(c_state)
-	S_DONE: o_done = 1;
-	endcase
-end
-
 // Added to communicate with control signals.
 assign o_idle 		= (c_state == S_IDLE);
-assign o_running 	= (c_state == S_RUN);
-
-//////////// Added code in Chapter 17 ////////////
- 
+assign o_write 		= (c_state == S_WRITE);
+assign o_read 		= (c_state == S_READ);
+assign o_done 		= (c_state == S_DONE);
+***
 // Step 4. Registering (Capture) number of Count
-reg [6:0] num_cnt;  
+reg [AWIDTH-1:0] num_cnt;  
 always @(posedge clk or negedge reset_n) begin
     if(!reset_n) begin
         num_cnt <= 0;  
@@ -75,19 +88,43 @@ always @(posedge clk or negedge reset_n) begin
 		num_cnt <= 0;
 	end
 end
-
-// Step 5. Core (Counter)  (Ref Chapter 11)
-reg [6:0] cnt_always;  
-assign is_done = o_running && (cnt_always == num_cnt-1);
+***
+// Step 5. increased addr_cnt
+reg [AWIDTH-1:0] addr_cnt;  
+assign is_write_done = o_write && (addr_cnt == num_cnt-1);
+assign is_read_done  = o_read  && (addr_cnt == num_cnt-1);
 
 always @(posedge clk or negedge reset_n) begin
     if(!reset_n) begin
-        cnt_always <= 0;  
-    end else if (is_done) begin
-        cnt_always <= 0; 
-    end else if (o_running) begin
-        cnt_always <= cnt_always + 1;
+        addr_cnt <= 0;  
+    end else if (is_write_done || is_read_done) begin
+        addr_cnt <= 0; 
+    end else if (o_write || o_read) begin
+        addr_cnt <= addr_cnt + 1;
 	end
 end
+***
+// Assign Memory I/F
+assign addr0 	= addr_cnt;
+assign ce0 		= o_write || o_read;
+assign we0 		= o_write;
+assign d0		= addr_cnt;  // same value;
+
+***
+// output data from memory 
+reg 				r_valid;
+reg [DWIDTH-1:0] 	r_mem_data;
+
+// 1 cycle latency to sync mem output
+always @(posedge clk or negedge reset_n) begin
+    if(!reset_n) begin
+        r_valid <= 0;  
+    end else begin
+		r_valid <= o_read; // read data
+	end
+end
+
+assign o_valid = r_valid;
+assign o_mem_data = q0;  // direct assign, bus Matbi recommends you to add a register for timing.
 
 endmodule
