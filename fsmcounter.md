@@ -1,34 +1,37 @@
 `timescale 1ns / 1ps
+
 module simple_bram_ctrl
-// Param
 #(
 	parameter DWIDTH = 16,
 	parameter AWIDTH = 12,
 	parameter MEM_SIZE = 3840
 )
 
+
 (
-    input 				clk,
-    input 				reset_n,
-	input 				i_run,
-	input  [AWIDTH-1:0]	i_num_cnt,
-	output   			o_idle,
-	output   			o_write,
-	output   			o_read,
-	output  			o_done,
+    input 			   clk,
+    input 		       reset_n,
+    input 			 i_run,
+    input  [AWIDTH-1:0]	     i_num_cnt,
+    output   			o_idle,
+    output   		       o_write,
+    output   			o_read,
+    output  			o_done,
 
 // Memory I/F
 	output[AWIDTH-1:0] 	addr0,
-	output 				ce0,
-	output 				we0,
-	input [DWIDTH-1:0]  q0,
+	output 			ce0,
+	output 			we0,
+	input [DWIDTH-1:0]      q0,
 	output[DWIDTH-1:0] 	d0,
 
 // output read value from BRAM
-	output 				o_valid,
+	output 			o_valid,
 	output[DWIDTH-1:0] 	o_mem_data
 
     );
+
+
 ***
 
 /////// Local Param. to define state ////////
