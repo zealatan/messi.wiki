@@ -60,7 +60,7 @@
 ***********************************************************************
 ---
 ## 4. Idea
-
+* calibration + precoding
 * Edge DNN optimization of FPGA (Pruning or Quantization)
 ![image](https://github.com/user-attachments/assets/813ab0ff-171f-4458-a33c-0309334a3268)
 
