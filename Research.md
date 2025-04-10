@@ -51,8 +51,6 @@
 ![image](https://github.com/user-attachments/assets/62b0c30f-df5f-42e4-9b15-ca1f957db689)
 ![image](https://github.com/user-attachments/assets/5121971b-af98-4fd5-aa4d-f9664a0e693f)
 ![image](https://github.com/user-attachments/assets/386d5d82-4107-4adb-8434-4f60ec5246e0)
-![image](https://github.com/user-attachments/assets/0c3627aa-dbb9-4951-8d23-0b448848d6af)
-
        
   * DMA using AXI4 STREAM (3 months)
     * DRAM
