@@ -1,7 +1,8 @@
 **To do List**
 
-* TDD test with Two PC
-  * Git update
+* WEEK 16
 
-* TDD UL optimization (UL/DL) balance
-* TDD Migration
+1. TDD test with Two PC
+  * Git update
+2. TDD UL optimization (UL/DL) balance
+3.  TDD Migration
