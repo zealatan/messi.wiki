@@ -1,0 +1,1 @@
+https://wirelesspi.com/timing-synchronization-in-ofdm-systems/
