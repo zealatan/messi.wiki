@@ -1,5 +1,26 @@
 # **Edge AI solutions for 6G**
 
+2025
+* 4  AXI4 Lite
+* 5  DL study
+* 6  
+* 7  AXI4 Stream
+* 8  AXI4 Stream 
+* 9  AXI4 Stream
+* 10
+* 11
+* 12
+
+2026
+* 1
+* 2
+* 3
+* 4
+* 5
+* 6
+* 7
+* 8
+
 ***********************************************************************
 ## 0. Literature Review
 - Sementec (Transformer learning- 문제 너무 Heavy하다. ) -> JCSS
