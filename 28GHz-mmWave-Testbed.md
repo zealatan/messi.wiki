@@ -4,8 +4,8 @@
 * 10
 * 11
 
-**1. TDD test with Two PC**
-  *** Git update/TDD Migration**
+1. TDD test with two PC
+ Git update/TDD Migration
 2. TDD UL optimization (UL/DL) balance (Jones)
 3. Paper work?
 
