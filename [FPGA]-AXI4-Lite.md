@@ -5,6 +5,9 @@
 ![image](https://github.com/user-attachments/assets/aa635dab-1943-4d16-97b0-6e7c29eaf4dc)
 ![image](https://github.com/user-attachments/assets/31e8e239-b7f5-49cf-91b0-d4012c1f2141)
 ![image](https://github.com/user-attachments/assets/47b8dc58-2dc4-4eb6-a7f2-fc8fd3e4905f)
+---
+***
+*  INPUT AND PARAMETER
 ![image](https://github.com/user-attachments/assets/b1fcd924-ad2c-49b2-ae67-ce7c97fffac2)
 ***
 * 1 AWWREADY
