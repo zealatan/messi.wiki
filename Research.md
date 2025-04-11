@@ -54,8 +54,13 @@
 ## 3. Paper
 
 * Beam pattern(codebook) optimization for Beam Space in NOMA 
+
 * Interference Cancellation using Power control in mmWave(Sidelobe suppression)
+
 * SDR mmWave TDD implementation using GPP and Acceleration - Mini PC/Multi core
+  * Task parallelism
+  * Data parallelism
+  * Distributed computation
 
 ***********************************************************************
 ---
