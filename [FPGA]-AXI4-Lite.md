@@ -56,6 +56,9 @@
 * 11 REGISTER OUTPUT
 
 ![image](https://github.com/user-attachments/assets/82380a06-5ac8-4df2-9c90-22f648c2bd05)
+***
+* Test bench
+![image](https://github.com/user-attachments/assets/70358470-223f-4310-8436-bd854c2800e2)
 
 ***
 * Top file
