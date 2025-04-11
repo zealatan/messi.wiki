@@ -57,6 +57,7 @@
 
 ***
 * 11 REGISTER OUTPUT
+
 ![image](https://github.com/user-attachments/assets/82380a06-5ac8-4df2-9c90-22f648c2bd05)
 
 ***
