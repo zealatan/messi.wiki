@@ -19,8 +19,9 @@
 
 ![image](https://github.com/user-attachments/assets/fa4d45c1-3868-4b8e-ba41-fdc1f9d7603f)
 ***
-3
-![image](https://github.com/user-attachments/assets/068d5c49-2db2-4d21-88f6-a53ca4f1d284)
+3 WREADY
+
+![image](https://github.com/user-attachments/assets/1307d8df-bb60-47d4-b3f9-fc7b401249f5)
 ***
 4
 ![image](https://github.com/user-attachments/assets/54f8773e-0130-45ab-9e8a-be31a59faae5)
