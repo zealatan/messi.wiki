@@ -11,11 +11,13 @@
 ![image](https://github.com/user-attachments/assets/5d4b6b79-eb34-4ef6-b9e1-c36472c13db4)
 ![image](https://github.com/user-attachments/assets/0e569b19-2a1b-420f-924e-c938e7852ed8)
 ***
-* 1 AWVALID
+* 1 AWWREADY
+
 ![image](https://github.com/user-attachments/assets/5e31ed62-98b8-4839-92a6-35d510b39f4c)
 ***
-2
-![image](https://github.com/user-attachments/assets/eb171d21-83c2-496f-b6cb-7918d29c0924)
+* 2 AWADDR
+
+![image](https://github.com/user-attachments/assets/fa4d45c1-3868-4b8e-ba41-fdc1f9d7603f)
 ***
 3
 ![image](https://github.com/user-attachments/assets/068d5c49-2db2-4d21-88f6-a53ca4f1d284)
