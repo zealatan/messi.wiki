@@ -23,8 +23,41 @@
 
 ![image](https://github.com/user-attachments/assets/1307d8df-bb60-47d4-b3f9-fc7b401249f5)
 ***
-4
-![image](https://github.com/user-attachments/assets/54f8773e-0130-45ab-9e8a-be31a59faae5)
+* 4 Register Write
+
+![image](https://github.com/user-attachments/assets/0fddbaf9-ed01-4a1c-92bc-e4a0082b765b)
+***
+*  5 Memory hit
+
+![image](https://github.com/user-attachments/assets/7da706e5-0104-458c-96ac-022cb980e81d)
+
+***
+* 6 Memory enable
+
+![image](https://github.com/user-attachments/assets/e8a33d16-e687-4eb9-a1cd-31d251d5cce3)
+***
+* 7 BVALID
+
+![image](https://github.com/user-attachments/assets/3429772c-8a13-4752-a657-b02213063bc7)
+
+***
+* 8 ARREADY
+
+![image](https://github.com/user-attachments/assets/31e66026-e163-4802-ba4d-8b5bd73ab2de)
+
+***
+* 9 ARVALID
+
+![image](https://github.com/user-attachments/assets/d522d904-2685-4a7c-b99e-f8bb28ab29cc)
+
+*** 
+* 10 ADDRESS DECODING
+
+![image](https://github.com/user-attachments/assets/09f17239-ee9e-409d-ae26-350ce9d49b85)
+
+***
+* 11 REGISTER OUTPUT
+![image](https://github.com/user-attachments/assets/82380a06-5ac8-4df2-9c90-22f648c2bd05)
 
 ***
 ![image](https://github.com/user-attachments/assets/9eb7d11b-d4ff-4b0a-8182-dacd3094894b)
