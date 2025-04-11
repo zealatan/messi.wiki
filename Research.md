@@ -55,11 +55,12 @@
 
 * Beam pattern(codebook) optimization for Beam Space in NOMA 
 * Interference Cancellation using Power control in mmWave(Sidelobe suppression)
-* SDR mmWavr TDD implementation using GPP and Acceleration - Mini PC/Multi core
+* SDR mmWave TDD implementation using GPP and Acceleration - Mini PC/Multi core
 
 ***********************************************************************
 ---
 ## 4. Idea
+
 * calibration + precoding
 * Edge DNN optimization of FPGA (Pruning or Quantization)
 ![image](https://github.com/user-attachments/assets/813ab0ff-171f-4458-a33c-0309334a3268)
