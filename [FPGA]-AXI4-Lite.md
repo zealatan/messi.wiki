@@ -19,7 +19,7 @@
 
 ![image](https://github.com/user-attachments/assets/fa4d45c1-3868-4b8e-ba41-fdc1f9d7603f)
 ***
-3 WREADY
+* 3 WREADY
 
 ![image](https://github.com/user-attachments/assets/1307d8df-bb60-47d4-b3f9-fc7b401249f5)
 ***
