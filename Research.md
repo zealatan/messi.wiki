@@ -38,7 +38,7 @@
   * FFT Integration
 * IP Unit test Environment Setup
 ![image](https://github.com/user-attachments/assets/65681755-fc94-4f04-820b-c99c4369c491)
-
+![image](https://github.com/user-attachments/assets/0a7b4cdf-4843-4384-b617-bc74912312d5)
   * Data Mover using AXI4 LITE (1 month)
     * FSM
 
