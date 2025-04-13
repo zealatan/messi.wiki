@@ -41,7 +41,7 @@
 
   * Data Mover using AXI4 LITE (1 month)
     * FSM
-![image](https://github.com/user-attachments/assets/0a7b4cdf-4843-4384-b617-bc74912312d5)
+
 ![image](https://github.com/user-attachments/assets/c84caf17-a7ef-4b9e-9c24-79820b8ebd2a)
 
     * Counter
