@@ -1,3 +1,6 @@
+BRAM DATA MOVER
+***
+
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
@@ -61,6 +64,42 @@
 	        4'hf   : reg_data_out <= slv_regf;
 	        default : reg_data_out <= 0;
 	      endcase
+	end
+
+***
+	reg r_run;
+	always @(posedge clk) begin 
+    	if(!reset_n) begin // sync reset_n
+    	    r_run <= 1'b0;  
+    	end else begin
+            r_run <= slv_reg0[CNT_BIT];
+		end 
+	end
+	
+	assign o_run 		= (r_run == 1'b0) && (slv_reg0[CNT_BIT] == 1'b1) ; // Posedge 1 tick
+	assign o_num_cnt 	= slv_reg0[CNT_BIT-1:0]; 	// 30:0
+
+
+	reg r_done; // to keep done status, i_done is a 1 tick.
+	
+	always @(posedge clk) begin
+    	if(!reset_n) begin  // sync reset_n
+    	    r_done <= 1'b0;  
+    	end else if (i_done) begin
+    	    r_done <= 1'b1;
+		end else if (o_run) begin
+			r_done <= 1'b0;
+		end  
+	end
+
+	always @(posedge clk) begin 
+    	if(!reset_n) begin // sync reset_n
+    	    slv_reg1 <= 32'b0;  
+    	end else begin
+			slv_reg1[0] <= i_idle;
+			slv_reg1[1] <= i_running;
+			slv_reg1[2] <= r_done;
+		end 
 	end
 
 ***
