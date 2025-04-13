@@ -42,6 +42,9 @@
 
 ***
 *  5 Memory hit
+> This block manages:  Where in memory to start (via mem0_addr_reg).
+> > Whether memory is being written to or read from (*_hit).
+> > Incrementing the address counter for continuous access.
 
 ![image](https://github.com/user-attachments/assets/7da706e5-0104-458c-96ac-022cb980e81d)
 
