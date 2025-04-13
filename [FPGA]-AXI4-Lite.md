@@ -51,7 +51,17 @@
 ***
 * 6 Memory enable
 
+> Time-align read control signals (axi_rvalid, slv_reg_rden).
+> > Convert AXI transactions into standard memory control signals.
+> > Make your design memory-ready (either for simulation or FPGA BRAM instantiation).
+
 ![image](https://github.com/user-attachments/assets/e8a33d16-e687-4eb9-a1cd-31d251d5cce3)
+
+* These assign statements generate control signals for a memory module (e.g., a BRAM or inferred RAM in an FPGA design):
+* This is the address to access in memory, taken from the current counter (mem0_addr_cnt).
+* Chip Enable Logic (mem0_cel) — activates the memory during write or read access.
+* Write Enable — high only when writing.
+* Write Data — provides the data to be written into memory.
 ***
 * 7 BVALID
 
