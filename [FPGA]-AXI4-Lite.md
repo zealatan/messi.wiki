@@ -35,8 +35,7 @@
 	                slv_regf[(byte_index*8) +: 8] <= S_AXI_WDATA[(byte_index*8) +: 8];
 	              end
 	          default : begin
-	                      slv_reg0 <= slv_reg0;
-//	                      slv_reg1 <= slv_reg1; //  Not use Write in 0x04 (STATUS, READ Only)
+	                      slv_reg0 <= slv_reg0; // slv_reg1 <= slv_reg1; //  Not use Write in 0x04 (STATUS, READ Only)
 	                      slv_reg2 <= slv_reg2;
 	                               ...
 			      slv_rege <= slv_rege;
