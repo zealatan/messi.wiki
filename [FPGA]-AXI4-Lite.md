@@ -21,16 +21,24 @@
 ![image](https://github.com/user-attachments/assets/1307d8df-bb60-47d4-b3f9-fc7b401249f5)
 ***
 * 4 Register Write
+> What does this module do?
+> > This is a memory-mapped AXI4-Lite slave interface, where: The master can write data into 4 internal registers.
+> > Partial writes are supported via the strobe signal.
+> > Data is written byte-by-byte into the correct locations.
 
 ![image](https://github.com/user-attachments/assets/0fddbaf9-ed01-4a1c-92bc-e4a0082b765b)
 
 * Write Enable Logic
-* * (line 1) This line determines when a write operation should take place. It asserts slv_reg_wren (write enable) when both write data (WVALID, WREADY) and write address (AWVALID, AWREADY) handshakes are complete.
+  * (line 1) 
+    * This line determines when a write operation should take place. It asserts slv_reg_wren (write enable) when both write data (WVALID, WREADY) and write address (AWVALID, AWREADY) handshakes are complete.
 
 * Address decoding
-* * case (axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB])
-* * * This selects which internal register to write to based on the address (axi_awaddr).Each case (2'h0 to 2'h3) corresponds to one of the four slave registers (slv_reg0 to slv_reg3).
+  * case (axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB])
+    * This selects which internal register to write to based on the address (axi_awaddr).Each case (2'h0 to 2'h3) corresponds to one of the four slave registers (slv_reg0 to slv_reg3).
 
+* Byte-wise Writing (using strobe)
+  * for (byte_index = 0; byte_index <= (C_S_AXI_DATA_WIDTH/8)-1; byte_index = byte_index+1)
+    * This loop allows byte-wise updates based on S_AXI_WSTRB, which indicates which bytes in the word are valid. This supports partial word writes.
 
 ***
 *  5 Memory hit
