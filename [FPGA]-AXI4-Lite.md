@@ -23,6 +23,15 @@
 * 4 Register Write
 
 ![image](https://github.com/user-attachments/assets/0fddbaf9-ed01-4a1c-92bc-e4a0082b765b)
+
+* Write Enable Logic
+* * (line 1) This line determines when a write operation should take place. It asserts slv_reg_wren (write enable) when both write data (WVALID, WREADY) and write address (AWVALID, AWREADY) handshakes are complete.
+
+* Address decoding
+* * case (axi_awaddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB])
+* * * This selects which internal register to write to based on the address (axi_awaddr).Each case (2'h0 to 2'h3) corresponds to one of the four slave registers (slv_reg0 to slv_reg3).
+
+
 ***
 *  5 Memory hit
 
