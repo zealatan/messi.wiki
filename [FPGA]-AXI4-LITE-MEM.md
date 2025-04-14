@@ -61,7 +61,7 @@ BRAM DATA MOVER
 ***
 ![image](https://github.com/user-attachments/assets/17949279-f7bf-4662-b8de-abc83ca14704)
 ***
-![image](https://github.com/user-attachments/assets/71930d9e-a76c-418e-b320-ef3bb30568e0)
+![image](https://github.com/user-attachments/assets/a53a9d92-e249-4ea3-9fe3-8d7a2d774b57)
 
 
 
