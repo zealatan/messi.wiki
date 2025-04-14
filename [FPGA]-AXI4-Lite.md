@@ -309,10 +309,9 @@ aa
 	endmodule
 ***
 AXI4 LITE BRAM R/W
+![image](https://github.com/user-attachments/assets/5a31c4d3-562d-4783-a676-80f44c0c1bed)
 
 
-![image](https://github.com/user-attachments/assets/1f9304cc-6814-4c3d-bf75-5a5437240edd)
-![image](https://github.com/user-attachments/assets/2a08ad76-9a6b-4512-971b-d268cb643952)
 
 
 ***
@@ -365,7 +364,8 @@ These assign statements generate control signals for a memory module (e.g., a BR
 ![image](https://github.com/user-attachments/assets/09f17239-ee9e-409d-ae26-350ce9d49b85)
 
 ***
-
+![image](https://github.com/user-attachments/assets/1f9304cc-6814-4c3d-bf75-5a5437240edd)
+![image](https://github.com/user-attachments/assets/2a08ad76-9a6b-4512-971b-d268cb643952)
 ***
 BRAM DATA MOVER
 
