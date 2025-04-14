@@ -96,8 +96,19 @@ aa
 	        end
 	    end 
 	end       
-
 ***
+What this block does:
+It handles the axi_awready signal, which tells the master that the slave is ready to accept a write address.
+
+It uses aw_en as a gating mechanism to ensure one transaction at a time.
+
+Resets all relevant signals when S_AXI_ARESETN is low.
+
+Sets axi_awready high when a valid write address and write data are present, and aw_en is high.
+
+Waits for the write response (B channel) to be acknowledged (S_AXI_BREADY and axi_bvalid) before allowing another write address.
+***
+
 3.  AWADDR
 
 aa
@@ -118,6 +129,19 @@ aa
 	    end 
 	end       
 
+***
+What this block does:
+On reset (S_AXI_ARESETN == 0), it clears axi_awaddr.
+
+When:
+
+The slave is not ready to accept a new address (~axi_awready)
+
+The master presents valid write address and write data (S_AXI_AWVALID && S_AXI_WVALID)
+
+The slave is enabled to accept a new address (aw_en)
+
+Then, it captures S_AXI_AWADDR into axi_awaddr.
 ***
 
 4.
@@ -482,227 +506,7 @@ These assign statements generate control signals for a memory module (e.g., a BR
 ![image](https://github.com/user-attachments/assets/9c3cd155-c93f-4dc2-8530-1b53902e5860)
 
 
-`
-//`timescale 1 ns / 1 ps
 
-	module myip_AXI #
-	(
-		// () Users to add parameters here
-		parameter CNT_BIT = 31,
-
-		// Users to add parameters here
-		parameter integer MEM0_DATA_WIDTH = 32,
-		parameter integer MEM0_ADDR_WIDTH = 12,
-		parameter integer MEM0_MEM_DEPTH  = 4096,
-		parameter integer MEM1_DATA_WIDTH = 32,
-		parameter integer MEM1_ADDR_WIDTH = 12,
-		parameter integer MEM1_MEM_DEPTH  = 4096,
-
-		// User parameters ends
-		// Do not modify the parameters beyond this line
-		
-		parameter integer C_S_AXI_DATA_WIDTH	= 32,  // Width of S_AXI data bus
-		parameter integer C_S_AXI_ADDR_WIDTH	= 6   // Width of S_AXI address bus
-	)
-``
-***
-	(
-		// Users to add ports here
-		// () Users to add ports here
-		output 			o_run,
-		output  [CNT_BIT-1:0]	o_num_cnt, 
-		input   		i_idle,
-		input   		i_running,
-		input			i_done,
-
-		**// () Memory I/F**
-		output		[MEM0_ADDR_WIDTH-1:0] 	mem0_addr1,
-		output		 			mem0_ce1,
-		output		 			mem0_we1,
-		input 		[MEM0_DATA_WIDTH-1:0]  	mem0_q1,
-		output		[MEM0_DATA_WIDTH-1:0] 	mem0_d1,
-
-		**// () Memory I/F**
-		output		[MEM1_ADDR_WIDTH-1:0] 	mem1_addr1,
-		output		 			mem1_ce1,
-		output		 			mem1_we1,
-		input 		[MEM1_DATA_WIDTH-1:0]  	mem1_q1,
-		output		[MEM1_DATA_WIDTH-1:0] 	mem1_d1,
-
-                **// () result for 4 core**
-		input		[MEM0_DATA_WIDTH-1:0]  	result_0,
-		input		[MEM0_DATA_WIDTH-1:0]  	result_1,
-		input		[MEM0_DATA_WIDTH-1:0]  	result_2,
-		input		[MEM0_DATA_WIDTH-1:0]  	result_3,
-
-		// User ports ends
-		// Do not modify the ports beyond this line
-
-		
-		input wire  S_AXI_ACLK,  // Global Clock Signal	
-		input wire  S_AXI_ARESETN,   // Global Reset Signal. This Signal is Active LOW	
-		input wire [C_S_AXI_ADDR_WIDTH-1 : 0] S_AXI_AWADDR,   // Write address (issued by master, acceped by Slave)
-
-		input wire [2 : 0] S_AXI_AWPROT,
-		input wire  S_AXI_AWVALID,
-		output wire  S_AXI_AWREADY,
-		input wire [C_S_AXI_DATA_WIDTH-1 : 0] S_AXI_WDATA,
-		input wire [(C_S_AXI_DATA_WIDTH/8)-1 : 0] S_AXI_WSTRB,
-		input wire  S_AXI_WVALID,
-		output wire  S_AXI_WREADY,
-		output wire [1 : 0] S_AXI_BRESP,
-		output wire  S_AXI_BVALID,
-		input wire  S_AXI_BREADY,
-		input wire [C_S_AXI_ADDR_WIDTH-1 : 0] S_AXI_ARADDR,
-		input wire [2 : 0] S_AXI_ARPROT,
-		input wire  S_AXI_ARVALID,
-		output wire  S_AXI_ARREADY,
-		output wire [C_S_AXI_DATA_WIDTH-1 : 0] S_AXI_RDATA,
-		output wire [1 : 0] S_AXI_RRESP,
-		output wire  S_AXI_RVALID,
-		input wire  S_AXI_RREADY
-	);
-***
-	**// AXI4LITE signals**
-	reg [C_S_AXI_ADDR_WIDTH-1 : 0] 	axi_awaddr;
-	reg  	axi_awready;
-	reg  	axi_wready;
-	reg [1 : 0] 	axi_bresp;
-	reg  	axi_bvalid;
-	reg [C_S_AXI_ADDR_WIDTH-1 : 0] 	axi_araddr;
-	reg  	axi_arready;
-	reg [C_S_AXI_DATA_WIDTH-1 : 0] 	axi_rdata;
-	reg [1 : 0] 	axi_rresp;
-	reg  	axi_rvalid;
-	reg  	axi_rvalid_d; // () delay 1 cycle from bram read
-
-	localparam integer ADDR_LSB = (C_S_AXI_DATA_WIDTH/32) + 1;
-	localparam integer OPT_MEM_ADDR_BITS = 1 + 2; // modified 1 -> 3, because we use #16 reg
-	//----------------------------------------------
-	//-- Signals for user logic register space example
-	//------------------------------------------------
-	//-- Number of Slave Registers 16
-	//Added regs from 4 to 16 to use for next lab
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg0;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg1;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg2;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg3;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg4;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg5;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg6;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg7;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg8;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_reg9;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_rega;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_regb;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_regc;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_regd;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_rege;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	slv_regf;
-
-	wire	 slv_reg_rden;
-	wire	 slv_reg_wren;
-	reg [C_S_AXI_DATA_WIDTH-1:0]	 reg_data_out;
-	integer	 byte_index;
-	reg	 aw_en;
-***
-	// I/O Connections assignments
-
-	assign S_AXI_AWREADY	= axi_awready;
-	assign S_AXI_WREADY	= axi_wready;
-	assign S_AXI_BRESP	= axi_bresp;
-	assign S_AXI_BVALID	= axi_bvalid;
-	assign S_AXI_ARREADY	= axi_arready;
-	assign S_AXI_RDATA	= axi_rdata;
-	assign S_AXI_RRESP	= axi_rresp;
-	//assign S_AXI_RVALID	= axi_rvalid;
-	assign S_AXI_RVALID	= axi_rvalid_d; // () delay 1 cycle from bram read
-***
-
-
-	always @( posedge S_AXI_ACLK )
-	begin
-	  if ( S_AXI_ARESETN == 1'b0 )
-	    begin
-	      axi_awready <= 1'b0;
-	      aw_en <= 1'b1;
-	    end 
-	  else
-	    begin    
-	      if (~axi_awready && S_AXI_AWVALID && S_AXI_WVALID && aw_en)
-	        begin
-	          axi_awready <= 1'b1;
-	          aw_en <= 1'b0;
-	        end
-	        else if (**S_AXI_BREADY** && **axi_bvalid**)
-	            begin
-	              aw_en <= 1'b1;
-	              axi_awready <= 1'b0;
-	            end
-	      else           
-	        begin
-	          axi_awready <= 1'b0;
-	        end
-	    end 
-	end       
-***
-What this block does:
-It handles the axi_awready signal, which tells the master that the slave is ready to accept a write address.
-
-It uses aw_en as a gating mechanism to ensure one transaction at a time.
-
-Resets all relevant signals when S_AXI_ARESETN is low.
-
-Sets axi_awready high when a valid write address and write data are present, and aw_en is high.
-
-Waits for the write response (B channel) to be acknowledged (S_AXI_BREADY and axi_bvalid) before allowing another write address.
-***
-	always @( posedge S_AXI_ACLK )
-	begin
-	  if ( S_AXI_ARESETN == 1'b0 )
-	    begin
-	      axi_awaddr <= 0;
-	    end 
-	  else
-	    begin    
-	      if (~axi_awready && S_AXI_AWVALID && S_AXI_WVALID && aw_en)
-	        begin
-	          axi_awaddr <= S_AXI_AWADDR;
-	        end
-	    end 
-	end       
-***
-What this block does:
-On reset (S_AXI_ARESETN == 0), it clears axi_awaddr.
-
-When:
-
-The slave is not ready to accept a new address (~axi_awready)
-
-The master presents valid write address and write data (S_AXI_AWVALID && S_AXI_WVALID)
-
-The slave is enabled to accept a new address (aw_en)
-
-Then, it captures S_AXI_AWADDR into axi_awaddr.
-***
-	always @( posedge S_AXI_ACLK )
-	begin
-	  if ( S_AXI_ARESETN == 1'b0 )
-	    begin
-	      axi_wready <= 1'b0;
-	    end 
-	  else
-	    begin    
-	      if (~axi_wready && S_AXI_WVALID && S_AXI_AWVALID && aw_en )
-	        begin
-	          axi_wready <= 1'b1;
-	        end
-	      else
-	        begin
-	          axi_wready <= 1'b0;
-	        end
-	    end 
-	end       
 ***
 	assign slv_reg_wren = axi_wready && S_AXI_WVALID && axi_awready && S_AXI_AWVALID;
 ***
@@ -889,49 +693,6 @@ This is a bit-slice assignment, where +: means “select 8 bits starting from (b
 	        end
 	    end
 	end   
-***
-	always @( posedge S_AXI_ACLK )
-	begin
-	  if ( S_AXI_ARESETN == 1'b0 )
-	    begin
-	      axi_arready <= 1'b0;
-	      axi_araddr  <= 32'b0;
-	    end 
-	  else
-	    begin    
-	      if (~axi_arready && S_AXI_ARVALID)
-	        begin
-	          axi_arready <= 1'b1;
-	          axi_araddr  <= S_AXI_ARADDR;
-	        end
-	      else
-	        begin
-	          axi_arready <= 1'b0;
-	        end
-	    end 
-	end       
-
-***
-	always @( posedge S_AXI_ACLK )
-	begin
-	  if ( S_AXI_ARESETN == 1'b0 )
-	    begin
-	      axi_rvalid <= 0;
-	      axi_rresp  <= 0;
-	    end 
-	  else
-	    begin    
-	      if (axi_arready && S_AXI_ARVALID && ~axi_rvalid)
-	        begin
-	          axi_rvalid <= 1'b1;
-	          axi_rresp  <= 2'b0; // 'OKAY' response
-	        end   
-	      else if (axi_rvalid && S_AXI_RREADY)
-	        begin
-	          axi_rvalid <= 1'b0;
-	        end                
-	    end
-	end    
 
 ***
 	assign slv_reg_rden = axi_arready & S_AXI_ARVALID & ~axi_rvalid;
@@ -965,22 +726,6 @@ This is a bit-slice assignment, where +: means “select 8 bits starting from (b
 	        default : reg_data_out <= 0;
 	      endcase
 	end
-***
-	**// Output register or memory read data**
-	always @( posedge S_AXI_ACLK )
-	begin
-	  if ( S_AXI_ARESETN == 1'b0 )
-	    begin
-	      axi_rdata  <= 0;
-	    end 
-	  else
-	    begin    
-	      if (slv_reg_rden_d) // 1 cycle delay, read valid from memory
-	        begin
-	          axi_rdata <= reg_data_out;     // register read data
-	        end   
-	    end
-	end    
 ***
 	reg r_run;
 	always @(posedge clk) begin 
