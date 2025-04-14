@@ -59,65 +59,9 @@ BRAM DATA MOVER
 ![image](https://github.com/user-attachments/assets/7d51168e-4a93-4817-829a-868f1862a28b)
 
 ***
-![image](https://github.com/user-attachments/assets/493a07cc-68c4-4ce1-82e9-e94b0db72b07)
-
+![image](https://github.com/user-attachments/assets/17949279-f7bf-4662-b8de-abc83ca14704)
 ***
-	assign slv_reg_rden = axi_arready & S_AXI_ARVALID & ~axi_rvalid;
-	always @(*)
-	begin
-	      case ( axi_araddr[ADDR_LSB+OPT_MEM_ADDR_BITS:ADDR_LSB] )
-	        4'h0   : reg_data_out <= slv_reg0;
-	        4'h1   : reg_data_out <= slv_reg1;
-	        4'h2   : reg_data_out <= slv_reg2;
-	        4'h3   : reg_data_out <= mem0_q1[C_S_AXI_DATA_WIDTH-1:0]; // from bram0 out     
-	        4'h4   : reg_data_out <= slv_reg4;
-	        4'h5   : reg_data_out <= mem1_q1[C_S_AXI_DATA_WIDTH-1:0]; //  from bram1 out
-                                     ...
-	        4'he   : reg_data_out <= slv_rege;
-	        4'hf   : reg_data_out <= slv_regf;
-	        default : reg_data_out <= 0;
-	      endcase
-	end
-
-***
-
-***
-	reg r_run;
-	always @(posedge clk) begin 
-    	if(!reset_n) begin // sync reset_n
-    	    r_run <= 1'b0;  
-    	end else begin
-            r_run <= slv_reg0[CNT_BIT];
-		end 
-	end
-	
-	assign o_run 		= (r_run == 1'b0) && (slv_reg0[CNT_BIT] == 1'b1) ; // Posedge 1 tick
-	assign o_num_cnt 	= slv_reg0[CNT_BIT-1:0]; 	// 30:0
-
-
-	reg r_done; // to keep done status, i_done is a 1 tick.
-	
-	always @(posedge clk) begin
-    	if(!reset_n) begin  // sync reset_n
-    	    r_done <= 1'b0;  
-    	end else if (i_done) begin
-    	    r_done <= 1'b1;
-		end else if (o_run) begin
-			r_done <= 1'b0;
-		end  
-	end
-
-	always @(posedge clk) begin 
-    	if(!reset_n) begin // sync reset_n
-    	    slv_reg1 <= 32'b0;  
-    	end else begin
-			slv_reg1[0] <= i_idle;
-			slv_reg1[1] <= i_running;
-			slv_reg1[2] <= r_done;
-		end 
-	end
-
-***
+![image](https://github.com/user-attachments/assets/71930d9e-a76c-418e-b320-ef3bb30568e0)
 
 
 
