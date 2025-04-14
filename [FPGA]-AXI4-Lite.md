@@ -66,7 +66,9 @@
 	assign S_AXI_RVALID	= axi_rvalid;
 ***
 
-1.  AWREADY
+2.  AWREADY
+
+aa
 
 	always @( posedge S_AXI_ACLK )
 	begin
