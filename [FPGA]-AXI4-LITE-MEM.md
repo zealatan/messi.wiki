@@ -1,6 +1,11 @@
 BRAM DATA MOVER
 
 ![image](https://github.com/user-attachments/assets/65681755-fc94-4f04-820b-c99c4369c491)
+[image](https://github.com/user-attachments/assets/0be5b3ac-5ba7-4849-9397-f1466b1f6703)
+![image](https://github.com/user-attachments/assets/a16903bb-7b3c-4519-9217-59cec7fb4de3)
+![image](https://github.com/user-attachments/assets/bb536d33-1c13-4475-b4f7-e314492bdc69)
+![image](https://github.com/user-attachments/assets/db8dbd04-ccbb-4eb5-93c6-ab551e8789ce)
+
 ***
 
 	always @( posedge S_AXI_ACLK )
