@@ -116,23 +116,6 @@
 
 ***
 
-	always @( posedge S_AXI_ACLK )
-	begin
-	  if ( S_AXI_ARESETN == 1'b0 )
-	    begin
-	      axi_awaddr <= 0;
-	    end 
-	  else
-	    begin    
-	      if (~axi_awready && S_AXI_AWVALID && S_AXI_WVALID && aw_en)
-	        begin
-	          axi_awaddr <= S_AXI_AWADDR;
-	        end
-	    end 
-	end       
-
-***
-
 4.
 
 
