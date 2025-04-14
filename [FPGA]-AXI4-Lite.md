@@ -1,4 +1,6 @@
 ***
+1. Input and parameters
+
 `timescale 1 ns / 1 ps
 
 	module axi4_lite_v1_0_S00_AXI #
@@ -64,6 +66,8 @@
 	assign S_AXI_RVALID	= axi_rvalid;
 ***
 
+2. AWREADY
+
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
@@ -93,6 +97,7 @@
 
 ***
 
+3. AWADDR
 
 	always @( posedge S_AXI_ACLK )
 	begin
@@ -127,6 +132,10 @@
 	end       
 
 ***
+
+4.
+
+
 assign slv_reg_wren = axi_wready && S_AXI_WVALID && axi_awready && S_AXI_AWVALID;
 
 	always @( posedge S_AXI_ACLK )
@@ -173,6 +182,8 @@ assign slv_reg_wren = axi_wready && S_AXI_WVALID && axi_awready && S_AXI_AWVALID
 	  end
 	end    
 ***
+5. BVALID
+
 
 	always @( posedge S_AXI_ACLK )
 	begin
@@ -199,6 +210,8 @@ assign slv_reg_wren = axi_wready && S_AXI_WVALID && axi_awready && S_AXI_AWVALID
 	end   
 ***
 
+6. ARADDR
+
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
@@ -220,6 +233,7 @@ assign slv_reg_wren = axi_wready && S_AXI_WVALID && axi_awready && S_AXI_AWVALID
 	    end 
 	end       
 ***
+7. ARVALID
 
 	always @( posedge S_AXI_ACLK )
 	begin
@@ -242,6 +256,8 @@ assign slv_reg_wren = axi_wready && S_AXI_WVALID && axi_awready && S_AXI_AWVALID
 	    end
 	end    
 ***
+8. REGISTER ADDRESS DECODING
+
 assign slv_reg_rden = axi_arready & S_AXI_ARVALID & ~axi_rvalid;
 	always @(*)
 	begin
@@ -255,6 +271,8 @@ assign slv_reg_rden = axi_arready & S_AXI_ARVALID & ~axi_rvalid;
 	      endcase
 	end
 ***
+9. ARRDATA
+
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
