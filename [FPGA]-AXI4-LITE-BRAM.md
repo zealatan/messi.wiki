@@ -57,8 +57,4 @@ These assign statements generate control signals for a memory module (e.g., a BR
 ![image](https://github.com/user-attachments/assets/1f9304cc-6814-4c3d-bf75-5a5437240edd)
 ![image](https://github.com/user-attachments/assets/2a08ad76-9a6b-4512-971b-d268cb643952)
 ***
-![image](https://github.com/user-attachments/assets/0be5b3ac-5ba7-4849-9397-f1466b1f6703)
-![image](https://github.com/user-attachments/assets/a16903bb-7b3c-4519-9217-59cec7fb4de3)
-![image](https://github.com/user-attachments/assets/bb536d33-1c13-4475-b4f7-e314492bdc69)
-![image](https://github.com/user-attachments/assets/db8dbd04-ccbb-4eb5-93c6-ab551e8789ce)
-
+!
