@@ -95,8 +95,8 @@
 	end       
 
 ***
-
 3. AWADDR
+
 	always @( posedge S_AXI_ACLK )
 	begin
 	  if ( S_AXI_ARESETN == 1'b0 )
