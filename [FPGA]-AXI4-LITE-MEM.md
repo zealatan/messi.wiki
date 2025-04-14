@@ -56,6 +56,12 @@ BRAM DATA MOVER
 	  end
 	end    
 ***
+![image](https://github.com/user-attachments/assets/7d51168e-4a93-4817-829a-868f1862a28b)
+
+***
+![image](https://github.com/user-attachments/assets/493a07cc-68c4-4ce1-82e9-e94b0db72b07)
+
+***
 	assign slv_reg_rden = axi_arready & S_AXI_ARVALID & ~axi_rvalid;
 	always @(*)
 	begin
@@ -72,6 +78,8 @@ BRAM DATA MOVER
 	        default : reg_data_out <= 0;
 	      endcase
 	end
+
+***
 
 ***
 	reg r_run;
