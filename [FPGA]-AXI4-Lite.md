@@ -397,21 +397,6 @@ BRAM DATA MOVER
 
 
 ***
-*  INPUT AND PARAMETER
-
-![image](https://github.com/user-attachments/assets/b1fcd924-ad2c-49b2-ae67-ce7c97fffac2)
-***
-* 1 AWWREADY
-
-![image](https://github.com/user-attachments/assets/5e31ed62-98b8-4839-92a6-35d510b39f4c)
-***
-* 2 AWADDR
-
-![image](https://github.com/user-attachments/assets/fa4d45c1-3868-4b8e-ba41-fdc1f9d7603f)
-***
-* 3 WREADY
-
-![image](https://github.com/user-attachments/assets/1307d8df-bb60-47d4-b3f9-fc7b401249f5)
 ***
 * 4 Register Write
 > What does this module do?
@@ -455,21 +440,6 @@ These assign statements generate control signals for a memory module (e.g., a BR
 > * Chip Enable Logic (mem0_cel) — activates the memory during write or read access.
 > * Write Enable — high only when writing.
 > * Write Data — provides the data to be written into memory.
-***
-* 7 BVALID
-
-![image](https://github.com/user-attachments/assets/3429772c-8a13-4752-a657-b02213063bc7)
-
-***
-* 8 ARREADY
-
-![image](https://github.com/user-attachments/assets/31e66026-e163-4802-ba4d-8b5bd73ab2de)
-
-***
-* 9 ARVALID
-
-![image](https://github.com/user-attachments/assets/d522d904-2685-4a7c-b99e-f8bb28ab29cc)
-
 *** 
 * 10 ADDRESS DECODING
 
