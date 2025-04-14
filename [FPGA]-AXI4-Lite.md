@@ -473,24 +473,7 @@ These assign statements generate control signals for a memory module (e.g., a BR
 * 11 REGISTER OUTPUT
 
 ![image](https://github.com/user-attachments/assets/82380a06-5ac8-4df2-9c90-22f648c2bd05)
-***
-* Test bench
 
-![image](https://github.com/user-attachments/assets/70358470-223f-4310-8436-bd854c2800e2)
-***
-![image](https://github.com/user-attachments/assets/1819eb6f-f881-4df5-b455-7fce12c0fd7e)
-***
-![image](https://github.com/user-attachments/assets/3ccb0f83-2fa8-4071-a3dc-eeea8260148f)
-***
-![image](https://github.com/user-attachments/assets/d5e41ac2-a7cc-4fc0-bd58-014ef3286dc8)
-***
-![image](https://github.com/user-attachments/assets/d558394e-c5b6-4474-af83-154948baa56e)
-***
-
-***
-* Top file
-
-![image](https://github.com/user-attachments/assets/5a31c4d3-562d-4783-a676-80f44c0c1bed)
 ***
 ![image](https://github.com/user-attachments/assets/aa635dab-1943-4d16-97b0-6e7c29eaf4dc)
 ![image](https://github.com/user-attachments/assets/31e8e239-b7f5-49cf-91b0-d4012c1f2141)
