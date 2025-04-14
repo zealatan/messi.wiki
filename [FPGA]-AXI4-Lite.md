@@ -667,9 +667,10 @@ BRAM DATA MOVER
 	end
 ***
 
+
 aaa
 
-`	always @(posedge clk) begin 
+	always @(posedge clk) begin 
     	if(!reset_n) begin // sync reset_n
     	    slv_reg1 <= 32'b0;  
     	end else begin
@@ -680,4 +681,3 @@ aaa
 	end
 
 	endmodule
-`
