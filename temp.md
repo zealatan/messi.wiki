@@ -15,4 +15,3 @@
 ***
 * Top file
 
-![image](https://github.com/user-attachments/assets/5a31c4d3-562d-4783-a676-80f44c0c1bed)
