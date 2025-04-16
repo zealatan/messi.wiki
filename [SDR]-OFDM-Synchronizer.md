@@ -47,4 +47,5 @@ Improved training strategy using relaxed propagation delay to enhance robustness
 ***
 ![image](https://github.com/user-attachments/assets/4c6902ab-6e15-4c54-9fd6-2da2009e3cd9)
 ![image](https://github.com/user-attachments/assets/1517e80c-e802-4b84-b9f1-9e80739a0d20)
+![image](https://github.com/user-attachments/assets/fa4c1070-a6d0-4447-96b8-9ba2059d59a7)
 
