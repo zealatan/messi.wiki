@@ -12,29 +12,30 @@ https://wirelesspi.com/timing-synchronization-in-ofdm-systems/
 
 
 ***
-Context: OFDM (Orthogonal Frequency Division Multiplexing) is widely used in modern communication systems like IEEE 802.11a/n, IoT, and 5G due to its high spectral efficiency and robustness against frequency-selective fading. However, one of its critical challenges is timing synchronization (TS), which is essential for accurate channel estimation and symbol detection.
+ Lightweight 1-D CNN-based Timing  Synchronization for OFDM Systems  with CIR Uncertainty
+* Context: OFDM (Orthogonal Frequency Division Multiplexing) is widely used in modern communication systems like IEEE 802.11a/n, IoT, and 5G due to its high spectral efficiency and robustness against frequency-selective fading. However, one of its critical challenges is timing synchronization (TS), which is essential for accurate channel estimation and symbol detection.
 
-Problems with Traditional Methods:
-Classic TS methods (e.g., auto-correlation, cross-correlation) struggle in environments with nonlinear effects like multipath interference, reducing their accuracy.
-ELM-based (Extreme Learning Machine) TS methods improved performance under nonlinear conditions but have key limitations:
+* Problems with Traditional Methods:
+  * Classic TS methods (e.g., auto-correlation, cross-correlation) struggle in environments with nonlinear effects like multipath interference, reducing their accuracy.
+  * ELM-based (Extreme Learning Machine) TS methods improved performance under nonlinear conditions but have key limitations:
 Limited learning capacity due to shallow network structure.
 High processing delay and complexity due to required signal preprocessing.
 Vulnerability to channel impulse response (CIR) uncertainty, since the first arriving signal path isn’t always the strongest.
 
-Motivation:
+* Motivation:
 Compressed Sensing (CS)-based methods tried to address CIR uncertainty but are too computationally intensive.
-There's a need for a method that offers:
+  * There's a need for a method that offers:
 High accuracy under CIR uncertainty,
 Low complexity and processing time,
 Better learning capabilities than ELM or classic methods.
 
-Proposed Solution:
+* Proposed Solution:
 A lightweight 1-D CNN-based timing synchronization method is introduced.
 Transforms TS into a deep learning classification problem.
 Incorporates a relaxed restriction on propagation delay to improve generalization under CIR uncertainty.
 Optimized for both accuracy and efficiency.
 
-Main Contributions:
+* Main Contributions:
 Novel CNN-based TS method for better feature extraction and accuracy.
 Lightweight network design to reduce complexity and delay.
 Improved training strategy using relaxed propagation delay to enhance robustness to CIR variations.
