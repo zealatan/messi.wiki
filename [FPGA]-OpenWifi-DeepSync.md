@@ -3,3 +3,6 @@
 2. Data 수집
 3. Training and inference
 4. Integration. 
+
+***
+중요: window sliding
