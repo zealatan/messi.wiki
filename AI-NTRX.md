@@ -59,3 +59,6 @@ AI/ML은 무선 통신 분야의 중요한 기술로 자리잡고 있다.
 5G NR 시스템과 완전히 호환되는 신경망 기반 수신기를 제안함.
 
 신경망 수신기는 다양한 새로운 기술의 기반이 될 수 있다.
+
+
+![image](https://github.com/user-attachments/assets/94084229-2705-4ffc-a10b-11cd9db48308)
