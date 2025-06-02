@@ -1,3 +1,24 @@
+# 📡 THz/mmWave용 DNN 기반 Synchronizer 개발
+
+## 🎯 프로젝트 개요
+- 고속 THz/mmWave 통신 환경에서 기존 correlator 기반 타이밍 검출기의 한계 극복
+- AI 기반 로버스트 타이밍 동기화 방식 설계 및 구현
+
+## 🧠 모델 설계
+- 입력: Complex preamble (I/Q) 또는 magnitude
+- 출력: preamble 위치 (offset), classification or regression
+- 구조: 1D CNN + Positional Encoding + Dense Head
+
+## ⚙️ 시스템 통합
+- GNU Radio: TorchScript 기반 inference block 구현
+- FPGA: PyTorch 모델을 HLS/Verilog로 최적화하여 RFSoC에 탑재
+- 비교 대상: Schmidl-Cox, Energy detection 등
+
+## ✅ 기대 성과
+- THz 통신 채널에서의 robust timing recovery
+- 실시간 시스템 기반 데모 (ZCU102 + GNU Radio 시연 영상)
+
+
 https://wirelesspi.com/timing-synchronization-in-ofdm-systems/
 
 
