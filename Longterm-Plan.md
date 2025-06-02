@@ -76,3 +76,71 @@
 | Qualcomm | AI PHY Designer, 5G/6G ML |
 | Meta | Connectivity Lab (AI-6G) |
 | Samsung Research | 6G FPGA Prototype |
+# 🧠 DNN-based Synchronizer for THz/mmWave Systems
+
+Welcome to the technical roadmap and project documentation for my PhD research project focused on designing a deep learning-based synchronizer optimized for THz/mmWave systems. The final objective is to integrate the model into both FPGA (ZCU102, RFSoC) and GNU Radio platforms.
+
+---
+
+## 📌 Project Goal
+
+- Design a **low-latency, high-accuracy synchronizer** robust to THz/mmWave multipath channels.
+- Train a **1-D CNN-based model** for detecting timing offset.
+- Deploy the trained model into **FPGA (Verilog)** and **GNU Radio block**.
+- Evaluate and benchmark against classic (e.g. Schmidl-Cox) and ELM/CS-based synchronizers.
+
+---
+
+## 🛠 Project Components
+
+| Module | Status | Description |
+|--------|--------|-------------|
+| Signal Dataset Generator | ⏳ In Progress | Generates THz/mmWave OFDM samples under CIR uncertainty |
+| 1D CNN Model (PyTorch) | ⏳ In Progress | Lightweight CNN for timing classification (output: TO) |
+| GNU Radio Inference Block | ⏳ Planned | Embedded Python block to predict and tag `ofdm_start` |
+| FPGA Verilog/HLS Inference | ⏳ Planned | RTL-level implementation using fixed-point CNN |
+| System Benchmark | ⏳ Planned | Accuracy, latency, complexity comparison across methods |
+
+---
+
+## 🧭 Project Milestones
+
+| Period | Milestone |
+|--------|-----------|
+| 2025 Q3 | Dataset generation tool complete + baseline model training |
+| 2025 Q4 | Integration with GNU Radio + initial simulation test |
+| 2026 Q1 | CNN model quantization and Verilog inference prototype |
+| 2026 Q2 | Full system-level evaluation (DNN vs Traditional) |
+| 2026 Q3 | Paper submission + Open-source GitHub release |
+| 2026 Q4+ | HW demonstration on RFSoC + international conference demo |
+
+---
+
+## 🧩 Key Techniques
+
+- **Deep Learning (1D CNN)**: Low-complexity model for robust feature extraction under CIR uncertainty.
+- **Relaxed Delay Labeling**: For better generalization across THz channel profiles.
+- **FPGA Optimization**: Targeting ZCU102 and RFSoC using Verilog and HLS-based flow.
+- **GNU Radio Integration**: Real-time preamble tagging + throughput analysis.
+
+---
+
+## 🔗 Resources
+
+- 📎 Paper Reference: *Lightweight 1-D CNN-based TS*, Qing et al. (2022)  
+- 📁 Dataset Scripts: [link_to_dataset_gen.py]
+- 🧠 Model Code: [link_to_cnn_model.py]
+- 💡 GNU Radio Block: [link_to_gr_block]
+- 💻 FPGA Verilog: [link_to_hdl_dir]
+
+---
+
+## 📬 Contact
+
+Maintained by: Messi (PhD, 6G Systems, Germany)  
+GitHub: [github.com/MessiID]  
+Email: messi@university.edu
+
+---
+
+> This Wiki is a living document and will be updated continuously as the project progresses.
