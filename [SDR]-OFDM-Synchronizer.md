@@ -156,3 +156,108 @@ THz/mmWave 통신 환경에서는 전통적인 동기화 알고리즘으로는 �
 특히 FPGA 기반 추론 구조와 결합 시 실시간성 또한 확보할 수 있습니다.
 
 > 본 프로젝트에서는 딥러닝을 이용한 복소수 동기화 신호 및 메트릭 예측 구조를 제안하며, GNU Radio 기반 시뮬레이션과 28GHz mmWave 테스트베드, FPGA 기반 RFSoC 추론 시스템을 통해 성능을 검증합니다.
+
+
+# 📊 실험 설계: 딥러닝 기반 동기화 평가 계획
+
+본 프로젝트에서는 THz/mmWave 통신 환경에서 기존 동기화 알고리즘(Park, Golay, Zadoff-Chu 등)의 한계를 극복하는 딥러닝 기반 구조를 제안하고, 다음과 같은 실험을 통해 그 효과를 검증합니다.
+
+---
+
+## 🎯 실험 목표
+
+- 기존 기법이 **성능 저하 또는 실패**하는 상황에서 딥러닝 기반 동기화의 **정밀도와 강건성** 입증
+- **실시간 처리 가능성** (PyTorch 및 FPGA 기반 RFSoC) 확인
+- 실제 테스트베드와 연계 가능한 **실용적 구조 검증**
+
+---
+
+## ✅ [A] 정확도 평가: 다양한 채널 조건에서의 탐지 성능
+
+| 실험 조건 | 설명 |
+|-----------|------|
+| Timing Offset 정확도 | GT 기준 sample-level offset과의 MSE |
+| Multipath 채널 | multipath delay spread가 큰 환경에서 peak 탐지 |
+| 저 SNR | 0~10dB 영역에서 탐지 성공률 비교 |
+| 주파수 오프셋 존재 | Doppler shift (예: 1 kHz) 환경에서의 robustness |
+
+**지표**:
+- Detection Accuracy (%)
+- Normalized Mean Square Error (NMSE)
+- Offset Histogram
+
+---
+
+## ✅ [B] 기존 알고리즘과의 비교 실험
+
+| 비교 대상 |
+|-----------|
+| Park's Algorithm |
+| Golay-based sync (802.11ad 기준) |
+| Zadoff-Chu 기반 LTE PSS 탐지 |
+| MCPM (CP 기반 메트릭) |
+
+**비교 내용**:
+- 동일한 preamble 사용
+- 동일한 SNR, multipath, CFO 환경
+- Detection 성공률, 정밀도, latency 비교
+
+**그래프**:
+- SNR vs Accuracy / NMSE
+- 채널별 성공률 bar plot
+
+---
+
+## ✅ [C] 시간 변화 채널 (Time-Variant Channel) 테스트
+
+| 조건 | 설명 |
+|------|------|
+| Fast-fading 채널 | UE 속도 증가 (e.g., 30km/h → 150km/h) |
+| Beam misalignment | Beamforming 방향이 정확히 일치하지 않는 상황 |
+| Sliding window 학습 | DNN이 환경 적응을 어떻게 수행하는지 평가 |
+
+---
+
+## ✅ [D] 실시간성 (Real-time Capability) 평가
+
+| 플랫폼 | 항목 |
+|--------|------|
+| PyTorch (CPU/GPU) | 평균 inference latency (ms) |
+| Xilinx RFSoC (X410) | FPGA inference time (µs), throughput (samples/sec) |
+| 비교 대상 | Park's algorithm 처리 시간과 비교 |
+
+**지표**:
+- Inference Time (µs)
+- Processing Latency (from input to sync decision)
+- Resource 사용률 (FPGA LUT, BRAM 등)
+
+---
+
+## ✅ [E] 전체 시스템 적용 가능성
+
+- 딥러닝 기반 동기화 → 채널 추정 → Equalization → 심볼 복원
+- BER / FER (Frame Error Rate) 성능 비교
+
+---
+
+## 📌 핵심 어필 포인트 요약
+
+| 실험 포인트 | 기대 효과 |
+|-------------|------------|
+| Multipath + low SNR | 기존 방식 성능 저하 ↔ DNN은 정밀하게 peak 탐지 |
+| Time-variant channel | 기존 방식 불안정 ↔ DNN은 sliding window로 적응 |
+| Real-time inference | FPGA에서 < 10µs 처리 가능성 입증 |
+| Full receiver chain 연동 | 실제 시스템 적용 가능성 시연 |
+
+---
+
+## 🧪 구현 환경
+
+- **시뮬레이션**: GNU Radio + PyTorch
+- **실제 환경**: 28GHz mmWave 테스트베드 (4x4 UPA, TDD, 10 MHz BW)
+- **Inference 플랫폼**: Xilinx X410 + RFNoC 기반 DNN IP
+
+---
+
+> 이 실험들은 딥러닝 기반 동기화 구조가 기존 기법 대비 우수한 정확도, 환경 적응성, 실시간성을 모두 달성할 수 있음을 실증하는 데 목적이 있습니다.
+
