@@ -91,3 +91,68 @@ Improved training strategy using relaxed propagation delay to enhance robustness
 ![image](https://github.com/user-attachments/assets/1ca20d64-7c60-49bb-bf1c-4a74a07439b4)
 ![image](https://github.com/user-attachments/assets/7c335175-bf10-4943-b9e5-1cf1f39a3427)
 ![image](https://github.com/user-attachments/assets/93416c52-9ac0-4546-8612-c50890c55498)
+
+
+# THz/mmWave 통신 환경에서의 동기화 도전과제 및 필요성
+
+## 📡 THz/mmWave 시스템의 특성
+
+THz 및 mmWave 대역(30 GHz~300 GHz 이상)은 차세대 통신 (6G 등)에서 핵심이 될 기술입니다. 하지만 기존의 저주파수 통신 시스템과는 전혀 다른 물리적 특성으로 인해 **정밀한 동기화(Synchronization)** 가 매우 어려워집니다.
+
+### 1. 고주파수로 인한 높은 경로 손실 (Severe Path Loss)
+- **Friis 전파 손실 공식**에 따르면, 경로 손실은 주파수의 제곱에 비례
+- 수 미터 거리에서도 **신호 감쇠가 수십 dB**에 달함
+- 수신 SNR이 낮아지며, correlation 기반 탐지 알고리즘 성능이 크게 저하됨
+
+### 2. 짧은 심볼 주기 (Short Symbol Duration)
+- 대역폭이 수 GHz → 심볼 시간은 수 ns (예: 2 GHz → 0.5 ns)
+- 매우 정밀한 timing offset 추정 필요
+- 기존 알고리즘은 **정수 샘플 단위 정밀도**에 제한됨 → 성능 저하
+
+### 3. 주파수 선택적 채널 (Frequency Selective Channel)
+- multipath delay spread가 심볼 시간보다 길면 **ISI 발생**
+- correlation peak가 흐려지고, 동기화 실패 확률 증가
+- 특히 실내 환경에서도 5~50 ns delay spread가 존재함
+
+### 4. 시간 변화성 (Time-Variant Channel, Doppler Effect)
+- 고주파일수록 Doppler spread도 커짐 → 채널 coherence time 감소
+- 이동성 환경에서는 **신속한 재동기화 필요**
+- 기존의 고정 패턴 기반 알고리즘은 환경 변화에 비적응적임
+
+### 5. 빔포밍 기반 링크 구조 (Beamformed Link Dependence)
+- 빔 폭이 매우 좁기 때문에 **beam alignment의 정밀도**와 **timing 동기화 정확도**가 밀접히 연관됨
+- beam sweeping 시점과 동기화 타이밍이 어긋나면 링크 설정 실패
+
+---
+
+## ❗ 기존 동기화 알고리즘의 한계
+
+| 알고리즘 | 장점 | 한계 |
+|----------|------|------|
+| **Park’s Algorithm** | 구현 간단, OFDM 구조에 적합 | 낮은 SNR, multipath에 취약 |
+| **Zadoff-Chu** | 이상적인 상관 특성, 주파수 옵셋 강건 | 멀티패스 환경에선 peak 분산 |
+| **Golay-based (11ad)** | 높은 peak sharpness, multipath 강건 | 긴 시퀀스, 구현 복잡 |
+| **MCPM (CP 기반)** | 프리앰블 없이 동기화 가능 | CP 의존, 정밀도 낮음 |
+| **기존 ML 기법들** | offline 학습 기반 | time-variant channel 적응력 부족 |
+
+---
+
+## 🌟 딥러닝 기반 접근의 차별성
+
+| 도전 과제 | DL 기반 구조의 이점 |
+|------------|-------------------|
+| 낮은 SNR | 비선형 feature 학습으로 잡음에 강건 |
+| 짧은 심볼 시간 | 연속 도메인(sub-sample) 예측 가능 |
+| multipath 환경 | time-domain filtering 구조 자동 학습 |
+| 채널 변화 | sliding window 기반 online adaptation |
+| 빔포밍 연동 | CSI 및 beam 정보를 통합한 joint feature 확장 가능 |
+
+---
+
+## ✅ 결론
+
+THz/mmWave 통신 환경에서는 전통적인 동기화 알고리즘으로는 고정밀도 및 고신뢰도 요구사항을 충족하기 어렵습니다.  
+딥러닝 기반 접근은 복잡하고 변화무쌍한 채널 특성에 대해 높은 적응력과 정밀도를 제공할 수 있는 유망한 대안이며,  
+특히 FPGA 기반 추론 구조와 결합 시 실시간성 또한 확보할 수 있습니다.
+
+> 본 프로젝트에서는 딥러닝을 이용한 복소수 동기화 신호 및 메트릭 예측 구조를 제안하며, GNU Radio 기반 시뮬레이션과 28GHz mmWave 테스트베드, FPGA 기반 RFSoC 추론 시스템을 통해 성능을 검증합니다.
