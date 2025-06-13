@@ -1,3 +1,54 @@
+# 📡 Baseline Synchronization Methods for OFDM: LTE/NR vs Deep Learning
+
+This document explains why LTE/NR synchronization methods are chosen as the baseline in our study, instead of classical schemes like Schmidl-Cox. It also compares them with the proposed CNN-based synchronizer.
+
+---
+
+## ❌ Why Schmidl-Cox is Not Sufficient
+
+Although widely known in academia, the Schmidl-Cox (SC) method is:
+
+- 📆 Outdated — proposed in 1997 for IEEE 802.11a
+- 🧪 Weak in multipath environments (plateau effect)
+- 🎚️ Requires manual threshold tuning
+- ❌ Not used in practical LTE or 5G systems
+
+Using SC as a baseline weakens the realism and industrial relevance of the evaluation.
+
+---
+
+## ✅ Why Use LTE/NR Synchronization as Baseline
+
+Modern cellular systems (LTE, 5G NR) use robust synchronization sequences and standardized receiver pipelines:
+
+| Signal | Method | Description |
+|--------|--------|-------------|
+| **PSS** | Zadoff-Chu correlation | Strong autocorrelation peak for coarse timing sync |
+| **SSS** | m-sequence | Cell ID recovery, frame-level sync |
+| **CP correlation** | Cyclic prefix match | Fine timing & fractional CFO refinement |
+
+These techniques are designed to be:
+
+- Robust to low SNR and mobility
+- Efficient to implement in hardware
+- Frame-accurate and standard-compliant
+
+---
+
+## 🧠 Baseline Synchronizer Architecture (LTE/NR-style)
+
+```text
+Rx signal 
+   ↓
+[PSS Correlator] 
+   ↓
+[Peak Detector]
+   ↓
+[SSS Decoding + CP Correlation]
+   ↓
+Timing Estimate + CFO Estimate
+
+
 # 📡 THz/mmWave용 DNN 기반 Synchronizer 개발
 
 ## 🎯 프로젝트 개요
