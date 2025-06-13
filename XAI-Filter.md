@@ -1,3 +1,67 @@
+# 🔍 주요 XAI 기법 요약 및 Neural FIR 필터 적용 관점에서의 해석
+
+이 문서는 기존 XAI 기법의 핵심 개념을 정리하고, Neural FIR 필터에 적용할 때의 한계와 Messi 연구의 차별점을 명확히 설명합니다.
+
+---
+
+## 🧠 주요 XAI 기법 요약
+
+| 알고리즘 | 핵심 개념 | 작동 방식 | Neural FIR에 적용 시 한계 |
+|----------|-----------|-----------|-----------------------------|
+| **Saliency Map** | 입력 변화에 대한 민감도 시각화 | 입력에 대한 gradient 계산 | Tap 위치에 대한 정확한 해석 어려움 |
+| **Grad-CAM** | convolution feature의 중요도 시각화 | Conv layer의 gradient × activation map | Conv1D에서는 tap 분해력 낮고 시각화 불명확 |
+| **LRP** (Layer-wise Relevance Propagation) | 출력 기여도를 레이어별로 역추적 | relevance score를 backward로 분배 | FIR 계수 단위 해석에는 부적합 |
+| **SHAP** | Shapley value 기반 input 중요도 | 모든 입력 조합 영향 추정 | 연속값 기반 시계열 처리엔 매우 비효율적 |
+| **Integrated Gradients** | baseline 대비 입력 변화량 누적 | 입력을 baseline부터 적분 | FIR과 같은 선형 필터 해석에는 과도하게 복잡함 |
+
+---
+
+## 📉 Neural FIR 관점에서의 XAI 한계
+
+기존 XAI는 대부분 이미지, 텍스트, 분류(classification) 문제에 최적화되어 있어, 다음과 같은 한계를 가집니다:
+
+| 요구 사항 | 기존 XAI 기법의 한계 |
+|------------|------------------------|
+| **Tap-level 해석** | 대부분 공간 패치/토큰에 초점 → FIR 필터의 tap에 대한 정확한 해석 불가능 |
+| **시간 해상도 보장** | Conv1D 구조에서 gradient가 tap 간에 확산됨 → 정확한 시간 위치 분석 어려움 |
+| **Kernel weight 해석** | 대부분 입력 중요도만 추적 → 필터 구조나 계수 자체 해석은 불가 |
+| **선형 구조 대응** | 비선형 네트워크 전제 하에 동작 → FIR의 선형성 가정과 충돌 |
+
+---
+
+## 🧭 Messi의 XAI 목표와 기존 접근과의 차별점
+
+기존 XAI는 다음 질문을 답하고자 합니다:
+> “어떤 입력이 이 분류 결과를 유도했는가?”
+
+Messi의 Neural FIR용 XAI는 다음을 질문합니다:
+> **“어떤 tap이 필터 출력을 결정적으로 만들었는가?”**  
+> **“왜 특정 조건(SNR, power)에서 필터가 오작동했는가?”**  
+> **“어떤 계수를 줄이거나 양자화해도 되는가?”**
+
+### 🎯 Messi 연구의 차별점 요약
+
+| 측면 | 기존 XAI | Messi의 접근 |
+|------|----------|---------------|
+| 대상 | 이미지/텍스트 분류 | 실시간 통신용 FIR-style CNN |
+| 해석 단위 | 입력 픽셀/토큰 | 필터 tap / conv weight |
+| 목적 | 예측 해석 | 구조 해석 + 경량화 + 고장 진단 |
+| 적용성 | 후처리 시각화 중심 | 학습 중 해석 가능 구조 설계 지향 |
+
+---
+
+## 🧱 결론
+
+기존 XAI는 FIR-style neural filter의 내부 구조나 계수 동작을 해석하기에 적합하지 않습니다.  
+Messi의 접근은 XAI를 단순한 시각화 도구가 아닌, 다음을 위한 **설계·진단·경량화 도구로 재정의**합니다:
+
+- 🎯 **실시간 필터의 신뢰성 분석**
+- 🔍 **계수의 의미 추론**
+- ⚙️ **하드웨어 양자화 설계로의 연결**
+
+
+
+
 # 📘 Neural FIR Filter: Operation and Robustness in Real-World Systems
 
 ## 🔍 Observation
