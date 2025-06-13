@@ -44,3 +44,90 @@ This highlights a fundamental limitation in replacing traditional FIR filters wi
   ```python
   x_norm = x / sqrt(mean(x**2) + epsilon)
   y = Conv1D(x_norm)
+
+
+# 🎯 Why FIR Filters are the Ideal Primitive for Explainable Neural Signal Processing
+
+## 🧠 Research Motivation
+
+In classical digital signal processing (DSP), **FIR (Finite Impulse Response) filters** are:
+
+- Linearly time-invariant
+- Finite in memory
+- Fully explainable through tap coefficients
+- Mathematically equivalent to 1D convolutions without bias/activation
+
+---
+
+## 🤖 Neural Network Interpretation
+
+> ✅ **1D Convolution = FIR Filter**, under specific constraints:
+>
+> - No bias
+> - No activation
+> - Fixed kernel size = filter length
+> - Causal (optional)
+
+This makes 1D CNNs the **simplest neural network primitive** that can represent a classical DSP function.
+
+---
+
+## 🎯 Why Study FIR-as-CNN from XAI Perspective?
+
+| 이유 | 설명 |
+|------|------|
+| ✅ 구조 단순성 | No hidden states, recursion, or deep stacking |
+| ✅ 수학적 해석 가능 | Direct mapping to linear time-domain convolution |
+| ✅ 시각화 용이 | Impulse response, frequency response, tap saliency |
+| ✅ 물리적 의미 보존 | Filters can represent real-world effects (e.g., multipath, pulse shaping) |
+| ✅ 통신 시스템 연동 용이 | Existing OFDM/PHY chains are based on FIR logic |
+
+---
+
+## 🔬 Research Goal
+
+> **Establish the 1D CNN-as-FIR model as the base unit of explainable neural processing in communication systems.**
+
+### Sub-goals:
+
+- 📌 **Design constrained CNN architectures** that preserve FIR semantics  
+- 📌 **Analyze robustness** under realistic variations (e.g., power level drift)  
+- 📌 **Develop explainability tools** specific to CNN-FIR layers (impulse maps, frequency plots, tap attribution)  
+- 📌 **Use FIR-CNN as a probe** to understand deeper models (e.g., CNN stacks, ResNets in time domain)
+
+---
+
+## 🧱 Advantages over Deeper Neural Layers
+
+| Feature | Deep CNNs | FIR-style CNN |
+|---------|-----------|----------------|
+| Depth | Multi-layer | Single-layer |
+| Interpretation | Difficult (entangled representations) | Simple (tap-wise) |
+| Robustness | Poor under distribution shift | Analyze-able failure modes |
+| Design control | Lower | High (manual coefficient control possible) |
+
+---
+
+## 📄 Potential Paper Titles
+
+- **"FIR as the Fundamental Building Block for Interpretable Neural Receivers"**
+- **"1D Convolutional Filters as Explainable Primitives in Deep Signal Processing"**
+- **"Neural FIR Filters: The Interface Between Classic DSP and Trustworthy AI"**
+
+---
+
+## 🔜 Next Steps
+
+- [ ] Build a PyTorch FIR-as-CNN wrapper with full frequency/impulse visualizer
+- [ ] Conduct power variation robustness study on FIR vs CNN
+- [ ] Propose scale-invariant constraint for CNN weights
+- [ ] Design a minimal XAI evaluation suite for FIR-CNN modules
+
+---
+
+## 🧭 Long-term Vision
+
+- Use FIR-CNNs as a **standard benchmark for XAI in time-domain neural networks**
+- Incorporate FIR-CNNs into **neural receiver architectures** for transparent, trustworthy PHY-layer ML
+- Propose standard **XAI diagnostic tools for neural signal processors**, beginning with FIR models
+
