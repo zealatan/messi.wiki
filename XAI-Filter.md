@@ -131,3 +131,86 @@ This makes 1D CNNs the **simplest neural network primitive** that can represent 
 - Incorporate FIR-CNNs into **neural receiver architectures** for transparent, trustworthy PHY-layer ML
 - Propose standard **XAI diagnostic tools for neural signal processors**, beginning with FIR models
 
+
+# 🎯 What We Aim to Achieve via Explainable AI (XAI) for Neural FIR Filters
+
+The use of **1D Convolution as FIR filters** in neural receiver design introduces challenges not present in classical signal processing. Therefore, **XAI is not optional — it is essential** to:
+
+---
+
+## 🧠 1. Interpretability for System-Level Understanding
+
+### ✅ Key Questions to Answer:
+- **Why does the neural FIR filter fail** under small variations in input signal power?
+- **Which parts of the learned filter contribute most** to performance under specific SNR or distortion?
+- How does the filter **respond to temporal channel variation** or noise bursts?
+
+### 🔍 Expected XAI Insights:
+- Tap-level contribution analysis (temporal saliency)
+- Sensitivity to input magnitude scaling
+- Instability in weight usage or reliance on specific taps
+- Nonlinearity effects in the learned filtering path (e.g., activations, batch norm)
+
+---
+
+## 🔧 2. Insight for Design Correction
+
+XAI should not only **explain the failure**, but guide **how to fix it**:
+
+| Observation via XAI | Design Implication |
+|---------------------|--------------------|
+| Filter sensitive to input scale | Add input normalization or scale-invariant structure |
+| Only few taps are used | Sparsify filter / prune unused weights |
+| Frequency response is distorted | Add spectral regularization during training |
+| High variance in tap usage | Add temporal dropout or constrain kernel |
+
+---
+
+## 💡 3. Connection to Quantization & Model Compression
+
+Neural FIR filters are ideal candidates for **quantization-aware explainability**, because:
+
+- They are linear, localized, and statically structured
+- Tap significance can be directly linked to bitwidth assignment
+- Redundant taps can be pruned or quantized aggressively
+
+### XAI for Efficient Implementation:
+
+| XAI Output | Hardware Impact |
+|------------|-----------------|
+| Tap importance ranking | Use 4-bit for important taps, 2-bit for weak ones |
+| Dynamic range analysis | Optimize fixed-point scale factors |
+| Activation map sparsity | Apply channel pruning or shift to lookup-table based convolution |
+| Frequency domain relevance | Retain only energy-dominant bands (band-limited CNN) |
+
+---
+
+## 🚀 Strategic Outcomes of XAI-Driven FIR Filter Design
+
+1. **Better model reliability** across real-world variation (e.g., power level, SNR drift)
+2. **Explainable optimization decisions** for performance tuning
+3. **Quantization-friendly model structure** without brute-force search
+4. **Hardware-aware design space reduction**: fewer taps, lower precision, less power
+5. **Standard XAI benchmarking unit** for time-domain neural networks
+
+---
+
+## 🔜 Future Work Ideas
+
+- [ ] XAI heatmaps for time-domain tap contribution under SNR sweep
+- [ ] Quantization-aware training guided by tap importance
+- [ ] Visualization of learned frequency response vs. channel conditions
+- [ ] FIRConv module exportable to Verilog for real deployment
+
+---
+
+## 📌 Summary
+
+> **Explainability is not just about interpretability — it is about actionable insight.**  
+> For neural FIR filters, XAI enables us to:  
+> - Understand failure →  
+> - Design robust models →  
+> - Compress efficiently →  
+> - Deploy on edge hardware (e.g., RFSoC, X410)
+
+
