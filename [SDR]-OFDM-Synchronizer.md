@@ -1,3 +1,72 @@
+# 🧠 Why Use CNN for OFDM Synchronization Instead of LTE/NR Methods?
+
+This document explains the core rationale behind using a CNN-based synchronization scheme for OFDM, in contrast to standard LTE/NR methods such as PSS/SSS correlation and CP matching.
+
+---
+
+## ❌ Limitations of LTE/NR Synchronization Methods
+
+| Aspect | LTE/NR (PSS/SSS/CP) Limitations |
+|--------|--------------------------------|
+| Sequence Dependency | Requires predefined Zadoff-Chu and m-sequences |
+| Multipath Sensitivity | ZC sequences degrade in non-LoS, delay spread environments |
+| STO/CFO Estimation | Performed sequentially (not jointly optimized) |
+| Thresholds | Need SNR-dependent tuning and heuristic detection rules |
+| Flexibility | Fixed to 3GPP frame structure; not adaptable to non-standard waveforms |
+| Hardware Impairments | Sensitive to AGC errors, IQ imbalance, nonlinearities |
+
+---
+
+## ✅ Advantages of CNN-Based Synchronization
+
+| Feature | Benefit |
+|--------|---------|
+| 🧠 **End-to-End Learning** | Joint timing and frequency offset estimation from raw signal |
+| 🔁 **Multipath Robustness** | Learns patterns in presence of NLoS and delay spread |
+| 📡 **Waveform Flexibility** | Not tied to any predefined sequence or frame |
+| 🎯 **Threshold-Free Detection** | Avoids heuristic thresholds by using data-driven learning |
+| ⚙️ **Efficient Inference** | Conv1D = FIR → Easy to quantize and deploy on FPGA |
+| 🔍 **Explainability Ready** | Filter weights interpretable via XAI (tap contribution) |
+
+---
+
+## 🧪 Comparison Table: NR Baseline vs CNN Synchronizer
+
+| Category | LTE/NR Sync | CNN-Based Sync |
+|----------|-------------|----------------|
+| Input | Zadoff-Chu, CP | Raw time-domain signal |
+| Estimation Flow | STO → CFO (sequential) | Joint STO + CFO (end-to-end) |
+| Thresholds | Required (SNR-dependent) | None |
+| Multipath Robustness | Medium | Strong |
+| Generalization | Only 3GPP structure | Flexible, waveform-agnostic |
+| Hardware Feasibility | ZC matching logic | Conv1D → FIR, easily quantized |
+| XAI Support | ❌ Not possible | ✅ Tap-wise explainability |
+
+---
+
+## 🧩 When is CNN Synchronization Better?
+
+| Scenario | NR Method | CNN |
+|----------|-----------|-----|
+| Standard LTE/NR link | ✅ | ✅ (comparable) |
+| mmWave/THz channel with NLoS | ⚠️ prone to error | ✅ CNN generalizes well |
+| Custom waveform (non-ZC) | ❌ not supported | ✅ can adapt if retrained |
+| Low SNR (0–5 dB) | ❌ threshold problem | ✅ robustness via training |
+| Joint optimization of STO+CFO | ❌ separate stages | ✅ simultaneous estimation |
+
+---
+
+## 📝 Suggested Paper Wording
+
+> While LTE/NR synchronization pipelines are effective under standardized conditions, they suffer from sensitivity to multipath, fixed structure dependencies, and sequential estimation constraints. Our proposed CNN synchronizer addresses these issues by directly learning timing and frequency offset estimation from raw baseband input in an end-to-end manner, achieving better robustness, flexibility, and hardware deployability.
+
+---
+
+## 🎨 Architecture Diagram
+
+
+
+
 # 📡 Baseline Synchronization Methods for OFDM: LTE/NR vs Deep Learning
 
 This document explains why LTE/NR synchronization methods are chosen as the baseline in our study, instead of classical schemes like Schmidl-Cox. It also compares them with the proposed CNN-based synchronizer.
