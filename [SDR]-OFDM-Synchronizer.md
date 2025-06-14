@@ -1,3 +1,137 @@
+<html><head></head><body><h1>CNN-Based Synchronization for mmWave with Beam Misalignment</h1>
+<h2>📌 목표</h2>
+<ul>
+<li>
+<p>Beam misalignment에 강인한 <strong>CNN 기반 OFDM 동기화기</strong> 설계</p>
+</li>
+<li>
+<p>전통 방식(Schmidl-Cox, Zadoff-Chu) 대비 성능 향상</p>
+</li>
+<li>
+<p>CDL 기반 mmWave 채널 + 실용적 beam misalignment 모델 사용</p>
+</li>
+</ul>
+<hr>
+<h2>1. 📡 기존 방식 개요</h2>
+<h3>1.1 Schmidl-Cox 방식</h3>
+<ul>
+<li>
+<p><strong>전송 시퀀스</strong>: 두 개의 동일한 half-symbol로 구성</p>
+</li>
+<li>
+<p><strong>Timing metric</strong>:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>M</mi><mo stretchy="false">[</mo><mi>d</mi><mo stretchy="false">]</mo><mo>=</mo><mfrac><mrow><mi mathvariant="normal">∣</mi><mi>P</mi><mo stretchy="false">[</mo><mi>d</mi><mo stretchy="false">]</mo><msup><mi mathvariant="normal">∣</mi><mn>2</mn></msup></mrow><mrow><mi>R</mi><mo stretchy="false">[</mo><mi>d</mi><msup><mo stretchy="false">]</mo><mn>2</mn></msup></mrow></mfrac></mrow><annotation encoding="application/x-tex">M[d] = \frac{|P[d]|^2}{R[d]^2}
+</annotation></semantics></math></span>
+<p>with</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">[</mo><mi>d</mi><mo stretchy="false">]</mo><mo>=</mo><mo>∑</mo><mi>r</mi><mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mi>d</mi><mo stretchy="false">]</mo><msup><mi>r</mi><mo>∗</mo></msup><mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mi>d</mi><mo>+</mo><mi>N</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">]</mo><mo separator="true">,</mo><mspace width="1em"></mspace><mi>R</mi><mo stretchy="false">[</mo><mi>d</mi><mo stretchy="false">]</mo><mo>=</mo><mo>∑</mo><mi mathvariant="normal">∣</mi><mi>r</mi><mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mi>d</mi><mo>+</mo><mi>N</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo stretchy="false">]</mo><msup><mi mathvariant="normal">∣</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">P[d] = \sum r[n+d] r^*[n+d+N/2], \quad R[d] = \sum |r[n+d+N/2]|^2
+</annotation></semantics></math></span>
+</li>
+</ul>
+<h3>1.2 Zadoff-Chu 방식</h3>
+<ul>
+<li>
+<p><strong>ZC 시퀀스</strong>:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>z</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo>=</mo><mi>exp</mi><mo>⁡</mo><mrow><mo fence="true">(</mo><mo>−</mo><mi>j</mi><mfrac><mrow><mi>π</mi><mi>u</mi><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mi>N</mi></mfrac><mo fence="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">z[n] = \exp\left(-j \frac{\pi u n(n+1)}{N} \right)
+</annotation></semantics></math></span>
+</li>
+<li>
+<p><strong>Correlation</strong>:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>C</mi><mo stretchy="false">[</mo><mi>d</mi><mo stretchy="false">]</mo><mo>=</mo><mo>∑</mo><mi>r</mi><mo stretchy="false">[</mo><mi>n</mi><mo>+</mo><mi>d</mi><mo stretchy="false">]</mo><mo>⋅</mo><msup><mi>z</mi><mo>∗</mo></msup><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">C[d] = \sum r[n+d] \cdot z^*[n]
+</annotation></semantics></math></span>
+</li>
+</ul>
+<hr>
+<h2>2. 📶 CDL 기반 mmWave 채널 모델</h2>
+<h3>2.1 수식 정의</h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="bold">H</mi><mo stretchy="false">(</mo><mi>t</mi><mo separator="true">,</mo><mi>τ</mi><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>1</mn></mrow><msub><mi>N</mi><mtext>path</mtext></msub></munderover><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mi>M</mi></munderover><msub><mi>α</mi><mrow><mi>n</mi><mo separator="true">,</mo><mi>m</mi></mrow></msub><mo>⋅</mo><msub><mi mathvariant="bold">a</mi><mtext>rx</mtext></msub><msubsup><mi mathvariant="bold">a</mi><mtext>tx</mtext><mi>H</mi></msubsup><mo>⋅</mo><msup><mi>e</mi><mrow><mi>j</mi><mn>2</mn><mi>π</mi><msub><mi>f</mi><mrow><mi>n</mi><mo separator="true">,</mo><mi>m</mi></mrow></msub><mi>t</mi></mrow></msup><mo>⋅</mo><mi>δ</mi><mo stretchy="false">(</mo><mi>τ</mi><mo>−</mo><msub><mi>τ</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathbf{H}(t, \tau) = \sum_{n=1}^{N_{\text{path}}} \sum_{m=1}^{M} \alpha_{n,m} \cdot \mathbf{a}_{\text{rx}} \mathbf{a}_{\text{tx}}^H \cdot e^{j2\pi f_{n,m}t} \cdot \delta(\tau - \tau_n)
+</annotation></semantics></math></span>
+<h3>2.2 구성 요소</h3>
+<ul>
+<li>
+<p>클러스터 수 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mtext>path</mtext></msub></mrow><annotation encoding="application/x-tex">N_{\text{path}}</annotation></semantics></math></span>, 클러스터 내 subpath 수 <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span></p>
+</li>
+<li>
+<p>AoA/AoD spread</p>
+</li>
+<li>
+<p>Doppler shift <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>n</mi><mo separator="true">,</mo><mi>m</mi></mrow></msub></mrow><annotation encoding="application/x-tex">f_{n,m}</annotation></semantics></math></span>, delay <span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>τ</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">\tau_n</annotation></semantics></math></span></p>
+</li>
+<li>
+<p>Beamforming gain:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>G</mi><mtext>eff</mtext><mrow><mo stretchy="false">(</mo><mi>n</mi><mo separator="true">,</mo><mi>m</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><msubsup><mi mathvariant="bold">w</mi><mtext>rx</mtext><mi>H</mi></msubsup><mo>⋅</mo><msub><mi mathvariant="bold">a</mi><mtext>rx</mtext></msub><mo stretchy="false">(</mo><mi>θ</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">G_{\text{eff}}^{(n,m)} = \mathbf{w}_{\text{rx}}^H \cdot \mathbf{a}_{\text{rx}}(\theta)
+</annotation></semantics></math></span>
+</li>
+</ul>
+<hr>
+<h2>3. 🚫 Beam Misalignment 문제</h2>
+<h3>현상</h3>
+<ul>
+<li>
+<p>Rx beam이 main path에 align되지 않으면 SNR 급감</p>
+</li>
+<li>
+<p>Schmidl-Cox/ZC metric도 sidelobe에 peak 발생 가능</p>
+</li>
+</ul>
+<h3>필요성</h3>
+<ul>
+<li>
+<p><strong>동기화 실패는 데이터 복조 이전의 가장 큰 장애</strong></p>
+</li>
+<li>
+<p>CNN이 환경 적응형 feature를 학습하여 해결 가능</p>
+</li>
+</ul>
+<hr>
+<h2>4. 🧠 CNN 기반 Synchronizer</h2>
+<h3>4.1 입력 구성</h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="bold">x</mi><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">ℜ</mi><mo stretchy="false">{</mo><mi>r</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo stretchy="false">}</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi mathvariant="normal">ℑ</mi><mo stretchy="false">{</mo><mi>r</mi><mo stretchy="false">[</mo><mi>n</mi><mo stretchy="false">]</mo><mo stretchy="false">}</mo></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>2</mn><mo>×</mo><mi>N</mi></mrow></msup></mrow><annotation encoding="application/x-tex">\mathbf{x} = \begin{bmatrix} \Re\{r[n]\} \\ \Im\{r[n]\} \end{bmatrix} \in \mathbb{R}^{2 \times N}
+</annotation></semantics></math></span>
+<h3>4.2 모델 구조</h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>f</mi><mi mathvariant="bold-italic">θ</mi></msub><mo>:</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>2</mn><mo>×</mo><mi>N</mi></mrow></msup><mo>→</mo><mi mathvariant="double-struck">R</mi></mrow><annotation encoding="application/x-tex">f_{\boldsymbol{\theta}}: \mathbb{R}^{2 \times N} \rightarrow \mathbb{R}
+</annotation></semantics></math></span>
+<h3>4.3 슬라이딩 윈도우 적용</h3>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mover accent="true"><mi>d</mi><mo>^</mo></mover><mo>=</mo><mi>arg</mi><mo>⁡</mo><munder><mrow><mi>max</mi><mo>⁡</mo></mrow><mi>d</mi></munder><msub><mi>f</mi><mi mathvariant="bold-italic">θ</mi></msub><mo stretchy="false">(</mo><msub><mi mathvariant="bold">x</mi><mi>d</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\hat{d} = \arg\max_d f_{\boldsymbol{\theta}}(\mathbf{x}_d)
+</annotation></semantics></math></span>
+<h3>4.4 손실 함수</h3>
+<ul>
+<li>
+<p><strong>MSE</strong>:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo stretchy="false">(</mo><mi mathvariant="bold">x</mi><mo stretchy="false">)</mo><mo>−</mo><msub><mi>d</mi><mtext>true</mtext></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathcal{L} = (f_{\theta}(\mathbf{x}) - d_{\text{true}})^2
+</annotation></semantics></math></span>
+</li>
+<li>
+<p><strong>Metric 모사</strong>:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo stretchy="false">(</mo><msub><mi>f</mi><mi>θ</mi></msub><mo>−</mo><msub><mi>M</mi><mtext>ref</mtext></msub><msup><mo stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mathcal{L} = (f_{\theta} - M_{\text{ref}})^2
+</annotation></semantics></math></span>
+</li>
+<li>
+<p><strong>Classification</strong>:</p>
+<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="script">L</mi><mo>=</mo><mo>−</mo><munder><mo>∑</mo><mi>d</mi></munder><mi>y</mi><mo stretchy="false">[</mo><mi>d</mi><mo stretchy="false">]</mo><mo>⋅</mo><mi>log</mi><mo>⁡</mo><mo stretchy="false">(</mo><mtext>softmax</mtext><mo stretchy="false">(</mo><msub><mi>f</mi><mi mathvariant="bold-italic">θ</mi></msub><mo stretchy="false">(</mo><msub><mi mathvariant="bold">x</mi><mi>d</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\mathcal{L} = -\sum_{d} y[d] \cdot \log(\text{softmax}(f_{\boldsymbol{\theta}}(\mathbf{x}_d)))
+</annotation></semantics></math></span>
+</li>
+</ul>
+<hr>
+<h2>5. 🧪 Simulation 구성</h2>
+
+항목 | 구성
+-- | --
+채널 | 3GPP CDL-A, CDL-B 등
+Path 수 | 3개 이상, Angular spread 포함
+Beam misalignment | ±0–30° sweep
+SNR | -5 ~ 20 dB
+CNN input | complex → [Re, Im], 길이 64 또는 128
+Baseline | Schmidl-Cox, Zadoff-Chu
+
+
+<hr>
+<p>이 Wiki는 이후 다음으로 확장할 수 있습니다:</p>
+<ul>
+<li>
+<p>✅ 실험</p>
+</li>
+</ul></body></html>
+
 📌 현재 단계 제안
 * 시뮬레이션 result  schmidle cox vs CNN 
 * *  BER curve
