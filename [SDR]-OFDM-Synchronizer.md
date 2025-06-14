@@ -1,3 +1,127 @@
+# 📊 Synchronization Comparison: FFT-64 Baseline → NR-Compatible Extension
+
+This document outlines our strategy to evaluate and compare synchronization performance using different schemes (Schmidl-Cox, Zadoff-Chu, CNN) under a unified simulation framework, beginning with a simplified FFT size of 64 and extending to NR-scale FFTs.
+
+---
+
+## 🎯 Goal
+
+Demonstrate that CNN-based synchronizers outperform traditional methods under low-SNR conditions — especially in mmWave scenarios where beam misalignment causes significant SNR degradation.
+
+---
+
+## 🧭 Step-by-Step Roadmap
+
+### ✅ Step 1: FFT Size 64 – Baseline Scenario
+
+- **Purpose**: Use a lightweight FFT-64 configuration to ensure compatibility with existing Schmidl-Cox and CNN implementations.
+- **Target**: Validate CNN performance in a fair baseline setting against classical synchronizers.
+
+**Implementation:**
+- Reuse existing:
+  - GNU Radio OFDM Simulator for Schmidl-Cox
+  - CNN synchronizer implementation
+- Add:
+  - Zadoff-Chu based synchronizer (Python or Embedded Block)
+
+---
+
+### ⚙️ Parameters for Step 1 Simulation (FFT = 64)
+
+| Parameter             | Value                      |
+|-----------------------|----------------------------|
+| FFT Size              | 64                         |
+| CP Length             | 16                         |
+| Subcarrier Spacing    | 15 kHz                     |
+| Modulation            | QPSK                       |
+| Channel               | 3-tap Rayleigh / mmWave    |
+| Beam Offset Angles    | 0°, ±5°, ±10°, ±15°        |
+| SNR Range             | -5 dB to +20 dB            |
+| CFO                   | ±5 kHz (fixed)             |
+| Ground Truth          | Known frame start (from sim) |
+
+---
+
+### 🔁 Synchronization Schemes
+
+| Scheme         | Description                          | Status       |
+|----------------|--------------------------------------|--------------|
+| Schmidl-Cox    | CP correlation (classical)           | ✅ Implemented (GNU Radio) |
+| Zadoff-Chu     | LTE/NR-style PSS correlation         | 🔧 To be implemented |
+| CNN (proposed) | Raw signal to timing output via Conv1D | ✅ Implemented (Python) |
+
+---
+
+## 🔬 Evaluation Metrics
+
+| Metric                   | Description |
+|--------------------------|-------------|
+| Detection Success Rate   | % of frames where detected timing is within ±2 samples of GT |
+| Timing Error             | Mean ± std of timing offset |
+| BER (Post-sync)          | End-to-end demodulation error rate |
+| Detection Latency        | Frames required until sync triggers |
+
+---
+
+### 📈 Expected Plots
+
+- **Success Rate vs. SNR (per beam angle)**
+- **Timing Error vs. SNR**
+- **BER vs. SNR**
+- **Detection Success vs. Beam Offset (at fixed SNR)**
+- **Timing Error Histogram (CNN vs SC vs ZC)**
+
+---
+
+### 🥈 Step 2: Extend to NR-Compatible FFT Sizes
+
+| Target FFT | Application     | Notes                                   |
+|------------|------------------|-----------------------------------------|
+| 128        | NB-IoT, LTE-Lite | ZC length = 63, mapped to middle subcarriers |
+| 256        | LTE (small cell) | Partial resource usage with PSS/SSS     |
+| 1024       | LTE              | Near-full band                          |
+| 2048       | NR               | Full-scale NR frame, 20–100 MHz         |
+
+**Extension Plan:**
+- Parameterize OFDM modulator/demodulator
+- Use real ZC sequences (e.g., r=25 for LTE)
+- Maintain CNN input flexibility via interpolation/padding
+
+---
+
+## 🧩 Research Questions (Framing)
+
+> **Can CNN-based synchronizers generalize across different FFT sizes, maintaining robustness under SNR degradation and beam misalignment?**
+
+> **Can the learned model trained on FFT=64 generalize to NR-scale systems?**
+
+---
+
+## 📌 Immediate Next Step
+
+- [ ] Implement Zadoff-Chu synchronizer at FFT=64
+- [ ] Integrate with existing simulation framework
+- [ ] Run baseline comparisons at FFT=64
+- [ ] Gradually scale up FFT sizes and validate generalization
+
+---
+
+## 🧠 Notes
+
+- Zadoff-Chu correlation peak detection must consider:
+  - Frequency offset sensitivity
+  - Multipath distortion (flattened peak)
+  - Detection threshold optimization
+
+- CNN can be tested on same signals by feeding time-domain waveform as input
+
+---
+
+## 🗂️ File Structure (Suggested)
+
+
+
+
 # 🧪 Simulation and Evaluation: CNN vs. Classical Synchronizers
 
 This document outlines the simulation setup, baseline methods, and evaluation metrics for comparing CNN-based OFDM synchronization against classical methods (Schmidl-Cox, Zadoff-Chu).
