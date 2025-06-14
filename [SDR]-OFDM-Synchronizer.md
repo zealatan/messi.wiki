@@ -1,3 +1,8 @@
+📌 현재 단계 제안
+* 시뮬레이션 result  schmidle cox vs CNN 
+* *  BER curve
+* *  Timing error measurement
+
 📌 다음 단계 제안 (선택지)
 Tag 기반 Ground Truth로 전환
 * → GNU Radio의 ofdm_start, frame_len 등을 기반으로 정확한 정렬 위치를 GT로 학습
