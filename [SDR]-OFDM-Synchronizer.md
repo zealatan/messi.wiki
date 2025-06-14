@@ -1,3 +1,32 @@
+<html><head></head><body><p>물론입니다. 아래는 방금 논의한 내용을 바탕으로 작성한 <strong>Wiki 형식의 정리본</strong>입니다. 문서에 붙여 넣거나 GitHub Wiki, 논문 부록, 팀 기술 노트로 바로 활용하실 수 있도록 구성했습니다.</p>
+<hr>
+<h2>🔟 Low SNR 환경에서의 Timing Synchronization의 의미</h2>
+<h3>🎯 핵심 질문</h3>
+<blockquote>
+<p><strong>“SNR 5 dB 이하에서 동기화(timing sync)를 정밀하게 맞추는 것이 의미가 있을까?”</strong></p>
+</blockquote>
+<hr>
+<h2>1. 📉 SNR 5 dB 이하에서의 채널 추정 한계</h2>
+
+요소 | 영향
+-- | --
+파일럿 SNR 저하 | 추정 오차 (MSE) 증가 → 채널 추정이 신뢰 불가
+Noise contamination | 파일럿이 아닌 subcarrier들이 더 강해보이는 왜곡 발생
+Timing offset 존재 시 | FFT 오정렬 → inter-carrier interference (ICI) 유발 → 추정값 왜곡
+CE → EQ → Decoding 실패 연속 | 하위 레이어까지 도미노처럼 성능 저하 발생
+
+
+<hr>
+<p>📌 이 섹션은 논문이나 위키에서 다음 장과 연결됩니다:</p>
+<blockquote>
+<p>▶️ <strong>11. CNN 동기화기 Confidence 기반 패킷 discard 구조</strong><br>
+또는<br>
+▶️ <strong>11. CNN 기반 Frame Reliability Predictor 구조</strong></p>
+</blockquote>
+<hr>
+<p>필요하시면 바로 문서에 이 내용을 Section 10으로 삽입해드릴 수 있습니다. 원하시나요?</p></body></html>
+
+
 <html><head></head><body><h1>CNN-Based Synchronization for mmWave with Beam Misalignment</h1>
 <h2>📌 목표</h2>
 <ul>
