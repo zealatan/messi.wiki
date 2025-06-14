@@ -1,3 +1,202 @@
+## GNU Radio Dual Target DNN Block 개발 코드 (라인별 해석)
+
+---
+
+### ▶ 1. 이미터 설정 & DNN 모델
+
+```python
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from gnuradio import gr
+import pmt
+```
+
+* PyTorch 및 GNU Radio 프로퍼런스 기능 포함.
+* `pmt`: GNU Radio 태그 (통신 문자열) 처리에 필요.
+
+---
+
+### ▶ 2. DNN 구조: `DNNComplexAndMetric`
+
+```python
+class DNNComplexAndMetric(nn.Module):
+```
+
+* 배열이 3개인 CNN으로 \[Re, Im, Metric] 구성.
+
+```python
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv1d(2, 128, kernel_size=5, padding=2),
+            nn.ReLU(),
+            nn.Conv1d(128, 3, kernel_size=5, padding=2)
+        )
+```
+
+* 입력: 2개 차\uub7c (Real + Imag), 출력: 3개 차\uub7c (Real, Imag, Metric)
+
+```python
+    def forward(self, x):
+        return self.net(x)  # [1, 3, N]
+```
+
+* 만약 N 개 시간 열과인 경우, 출력 형태는 \[3, N]
+
+---
+
+### ▶ 3. GNU Radio Block 설정
+
+```python
+class blk(gr.sync_block):
+```
+
+* 입력과 출력이 같은 크기로 바로 처리되는 sync block.
+
+```python
+    def __init__(self, learning_rate=0.001):
+```
+
+* CNN 무료화, Adam 가소, MSE loss, 호출 횟수 구성
+
+```python
+        self.taps1 = np.full(32, -1, dtype=np.float32)
+        self.taps2 = np.full(64, 0.5, dtype=np.float32)
+```
+
+* autocorrelation 과 energy path에 대한 FIR filter 탭.
+
+---
+
+### ▶ 4. 입력 프리텍션 & 전처리
+
+```python
+        x_real = torch.from_numpy(in0.real).view(1, 1, -1).float()
+        x_imag = torch.from_numpy(in0.imag).view(1, 1, -1).float()
+        x = torch.cat([x_real, x_imag], dim=1)
+```
+
+* complex input 을 \[1, 2, N] tensor로 만들어 CNN에 대입
+
+```python
+        y_pred = self.model(x).squeeze(0)  # [3, N]
+```
+
+* CNN 출력: \[real, imag, metric]
+
+---
+
+### ▶ 5. 가속 공유 sync metric 계산
+
+```python
+        delayed = np.roll(in0, 32)
+        delayed[:32] = 0
+        autocorr = in0 * np.conj(delayed)
+        autocorr_filtered = np.convolve(autocorr, self.taps1, mode='full')[:N]
+```
+
+* autocorrelation 시간 복사 + 일정 탭 필터링
+
+```python
+        signal_power = np.abs(in0)**2
+        power_filtered = np.convolve(signal_power, self.taps2, mode='full')[:N]
+        power_multiplied = power_filtered ** 2
+```
+
+* 손수가운 값을 power^2 형태로 만드는 energy path
+
+```python
+        sync_metric = np.abs(autocorr_filtered)**2 / (power_multiplied + epsilon)
+```
+
+* Schmidl-Cox-style sync metric
+
+---
+
+### ▶ 6. 타겟 (Target) 조건 생성
+
+```python
+        gt_index = np.argmax(np.abs(autocorr_filtered))
+        target_metric = np.zeros(N, dtype=np.float32)
+        target_metric[gt_index] = 1.0
+```
+
+* peak position 을 one-hot label 로 표시
+
+```python
+        target_re = torch.tensor(np.real(autocorr_filtered), dtype=torch.float32)
+        target_im = torch.tensor(np.imag(autocorr_filtered), dtype=torch.float32)
+        target_metric3 = torch.tensor(sync_metric, dtype=torch.float32)
+```
+
+* 시계적 FIR output과 metric 복사적 target
+
+---
+
+### ▶ 7. GNU Radio 태그 기능을 이용한 GT 검사
+
+```python
+        tags = self.get_tags_in_range(...)
+```
+
+* 가속 frame tag ("frame\_len") 값을 검사 해석
+
+```python
+        if gt_index2 is not None and 0 <= gt_index2+77 < N:
+            autocorr_filtered2[gt_index2+77] = 1.0
+```
+
+* GNU Radio offset 값을 고려한 sync 위치와 전처리
+
+---
+
+### ▶ 8. Loss 계산 & 훈련
+
+```python
+        loss_re = self.criterion(pred_re, target_re)
+        loss_im = self.criterion(pred_im, target_im)
+        loss_metric = self.criterion(pred_metric, target_metric3)
+        total_loss = loss_re + loss_im + loss_metric
+```
+
+* Real, Imag, Metric 단위로 MSE loss 계산
+
+```python
+        self.optimizer.zero_grad()
+        total_loss.backward()
+        self.optimizer.step()
+```
+
+* PyTorch 각종 가소 최적화 훈련
+
+---
+
+### ▶ 9. 모델 저장 & 출력
+
+```python
+        if self.iteration % 10 == 0:
+            torch.save(self.model.state_dict(), ...)
+```
+
+* 10번 횟수만에 하나 모델 저장
+
+```python
+        out0[:] = (pred_re.detach().numpy() + 1j * pred_im.detach().numpy()).astype(np.complex64)
+        out1[:] = pred_metric.detach().numpy().astype(np.float32)
+```
+
+* 반환: complex 및 real-valued metric
+
+---
+
+### 후주 조절
+
+* Tag 기반 Ground Truth(를 목표로) 활용하면 simulation-메시 연계로 조정 가능
+* Loss weight 조정들을 통해 metric만 훈련가도 가능
+
+
 # 📊 Synchronization Comparison: FFT-64 Baseline → NR-Compatible Extension
 
 This document outlines our strategy to evaluate and compare synchronization performance using different schemes (Schmidl-Cox, Zadoff-Chu, CNN) under a unified simulation framework, beginning with a simplified FFT size of 64 and extending to NR-scale FFTs.
