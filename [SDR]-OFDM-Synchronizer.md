@@ -1,13 +1,15 @@
 📌 다음 단계 제안 (선택지)
 Tag 기반 Ground Truth로 전환
-→ GNU Radio의 ofdm_start, frame_len 등을 기반으로 정확한 정렬 위치를 GT로 학습
-→ 현재 metric 기반보다 더욱 robust한 구조
+* → GNU Radio의 ofdm_start, frame_len 등을 기반으로 정확한 정렬 위치를 GT로 학습
+* → 현재 metric 기반보다 더욱 robust한 구조
+
 
 Low SNR 대응 학습 강화
-→ soft labeling (Gaussian 분포), noise augmentation, beam misalignment 반영 등
+* → soft labeling (Gaussian 분포), noise augmentation, beam misalignment 반영 등
+
 
 Zadoff-Chu 등 NR 동기 방식 타겟으로 변경
-→ LTE/NR에서 사용하는 정밀 동기화 구조까지 확장 가능
+* → LTE/NR에서 사용하는 정밀 동기화 구조까지 확장 가능
 
 
 
