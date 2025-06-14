@@ -1,3 +1,98 @@
+# 🧪 Simulation and Evaluation: CNN vs. Classical Synchronizers
+
+This document outlines the simulation setup, baseline methods, and evaluation metrics for comparing CNN-based OFDM synchronization against classical methods (Schmidl-Cox, Zadoff-Chu).
+
+---
+
+## 🎯 Objective
+
+Evaluate synchronization performance in low-SNR and beam-misalignment scenarios, comparing:
+
+- ✅ Proposed: CNN-based synchronizer
+- ⚫ Baseline 1: Schmidl-Cox (CP correlation method)
+- ⚫ Baseline 2: Zadoff-Chu sequence (NR/LTE-style sync)
+
+---
+
+## 📡 Scenario Motivation
+
+mmWave systems suffer from:
+
+- Narrow beamwidth → small misalignment → large SNR drop
+- Beam training phases without exact alignment
+- Sparse multipath and high Doppler spread
+
+➡️ Need robust synchronization under low-SNR conditions, where classical methods often fail.
+
+---
+
+## ⚙️ Simulation Parameters
+
+| Parameter             | Value                             |
+|-----------------------|-----------------------------------|
+| FFT Size              | 64                                |
+| CP Length             | 16                                |
+| Subcarrier Spacing    | 15 kHz                            |
+| Modulation            | QPSK                              |
+| Frame Types           | Short CP + training (SC), ZC, CNN |
+| Channel Model         | 3-tap multipath / mmWave impulse  |
+| Beam Offset           | 0°, ±5°, ±10°, ±15°               |
+| SNR Range             | -5 dB to +20 dB                   |
+| CFO Range             | ±5 kHz, ±10 kHz                   |
+| Sampling Rate         | 1 Msps                            |
+
+---
+
+## 📐 Evaluation Metrics
+
+| Metric                    | Description |
+|---------------------------|-------------|
+| 🔍 Detection Success Rate | % of frames where sync is within ±2 samples of ground truth |
+| ⏱️ Timing Error (Mean)    | Average timing offset from true frame start |
+| 🕐 Detection Latency      | Time to achieve successful sync |
+| 📉 BER (Post-Sync)        | End-to-end bit error rate after sync and equalization |
+
+---
+
+## 📊 Result Plots
+
+- **Detection Success vs. SNR**  
+  → Compare all 3 methods at varying SNR and beam offsets
+
+- **Timing Error vs. SNR**  
+  → CNN shows more stable timing across low SNRs
+
+- **BER vs. SNR (End-to-End)**  
+  → CNN leads to better demod performance due to better sync
+
+- **Detection Success vs. Beam Offset**  
+  → Key metric for mmWave use case
+
+- **Timing Error Histogram**  
+  → Visualize stability and precision of each method
+
+---
+
+## 📝 Experimental Notes
+
+- Ground truth frame start is known from simulation setup.
+- A detection is considered "successful" if it falls within ±2 sample indices.
+- The CNN is trained with SNR-augmented and beam-shifted synthetic data.
+
+---
+
+## ✅ Summary
+
+This evaluation will demonstrate:
+
+- CNN’s robustness under beam misalignment and ultra-low SNR
+- NR/LTE-style synchronizers fail below 5 dB or with >5° beam offset
+- CNN enables early detection, faster convergence, and better overall demodulation performance
+
+---
+
+
+
 # 🧠 Why Use CNN for OFDM Synchronization Instead of LTE/NR Methods?
 
 This document explains the core rationale behind using a CNN-based synchronization scheme for OFDM, in contrast to standard LTE/NR methods such as PSS/SSS correlation and CP matching.
