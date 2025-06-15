@@ -1,3 +1,153 @@
+4.2 모델 구조
+CNN은 다음과 같은 mapping을 학습합니다:
+
+𝑓
+𝜃
+:
+𝑅
+2
+×
+𝑁
+→
+𝑅
+f 
+θ
+​
+ :R 
+2×N
+ →R
+$\boldsymbol{\theta}$: CNN의 학습 파라미터
+
+4.3 슬라이딩 윈도우 적용
+입력 스트림을 $N$ 길이로 슬라이딩하면서 각 위치 $d$에서의 출력을 계산합니다:
+
+𝑑
+^
+=
+arg
+⁡
+max
+⁡
+𝑑
+𝑓
+𝜃
+(
+𝑥
+𝑑
+)
+d
+^
+ =arg 
+d
+max
+​
+ f 
+θ
+​
+ (x 
+d
+​
+ )
+4.4 손실 함수 정의
+✅ MSE (timing offset regression):
+𝐿
+timing
+=
+(
+𝑓
+𝜃
+(
+𝑥
+)
+−
+𝑑
+true
+)
+2
+L 
+timing
+​
+ =(f 
+θ
+​
+ (x)−d 
+true
+​
+ ) 
+2
+ 
+✅ Metric 모사 (correlation 기반):
+𝐿
+metric
+=
+(
+𝑓
+𝜃
+(
+𝑥
+)
+−
+𝑀
+ref
+[
+𝑑
+]
+)
+2
+L 
+metric
+​
+ =(f 
+θ
+​
+ (x)−M 
+ref
+​
+ [d]) 
+2
+ 
+✅ Classification (softmax over positions):
+𝐿
+cls
+=
+−
+∑
+𝑑
+𝑦
+[
+𝑑
+]
+⋅
+log
+⁡
+(
+softmax
+(
+𝑓
+𝜃
+(
+𝑥
+𝑑
+)
+)
+)
+L 
+cls
+​
+ =− 
+d
+∑
+​
+ y[d]⋅log(softmax(f 
+θ
+​
+ (x 
+d
+​
+ )))
+$y[d]$: GT 위치에만 1인 one-hot 벡터
+
+
 ## 4. 🧠 CNN 기반 Synchronizer
 
 ### 4.1 입력 구성
