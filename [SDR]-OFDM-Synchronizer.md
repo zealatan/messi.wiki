@@ -1,19 +1,11 @@
-<html>
-<body>
-<!--StartFragment--><html><head></head><body>
 실험 | 목적
 -- | --
-SNR sweep (20 → -5 dB) | CNN timing offset error 곡선 생성
-CNN confidence vector 저장 | softmax peak 분석 가능
-beam misalignment sweep | timing error vs angle 곡선
-plateau detector threshold 변화 | false detection 탐지 가능성 확인
-
-</body></html><!--EndFragment-->
-</body>
-</html>
+* SNR sweep (20 → -5 dB) | CNN timing offset error 곡선 생성
+* CNN confidence vector 저장 | softmax peak 분석 가능
+* beam misalignment sweep | timing error vs angle 곡선
+* plateau detector threshold 변화 | false detection 탐지 가능성 확인
 
 
-<html><head></head><body><p>물론입니다. 아래는 방금 논의한 내용을 바탕으로 작성한 <strong>Wiki 형식의 정리본</strong>입니다. 문서에 붙여 넣거나 GitHub Wiki, 논문 부록, 팀 기술 노트로 바로 활용하실 수 있도록 구성했습니다.</p>
 <hr>
 <h2>🔟 Low SNR 환경에서의 Timing Synchronization의 의미</h2>
 <h3>🎯 핵심 질문</h3>
