@@ -1,3 +1,15 @@
+## 4. 🧠 CNN 기반 Synchronizer
+
+### 4.1 입력 구성
+
+CNN 입력은 복소 신호의 실수/허수 성분으로 구성된 2채널 벡터입니다:
+
+```math
+\mathbf{x} = \begin{bmatrix} \Re\{r[n]\} \\ \Im\{r[n]\} \end{bmatrix} \in \mathbb{R}^{2 \times N}
+
+
+
+
 실험 | 목적
 -- | --
 * SNR sweep (20 → -5 dB) | CNN timing offset error 곡선 생성
