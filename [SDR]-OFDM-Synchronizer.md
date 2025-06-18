@@ -1,3 +1,12 @@
+
+논문 유형 | 제목 예시 | 설명
+-- | -- | --
+XAI-focused | “Explainable Synchronization: Interpreting Neural Timing Estimators for mmWave OFDM” | CNN 타이밍 추정기 해석
+Hybrid | “CNN-based Synchronizer with Interpretable FIR Decomposition” | FIR/CNN hybrid 구조 분석
+System-level | “Real-time Deployment of Explainable Neural Synchronizer on RFSoC” | 실제 시스템에서 해석 가능한 Sync 구조 구현
+
+
+--------------------------------------------------------------------
 4.2 모델 구조
 CNN은 다음과 같은 mapping을 학습합니다:
 
@@ -1152,3 +1161,15 @@ THz/mmWave 통신 환경에서는 전통적인 동기화 알고리즘으로는 �
 
 > 이 실험들은 딥러닝 기반 동기화 구조가 기존 기법 대비 우수한 정확도, 환경 적응성, 실시간성을 모두 달성할 수 있음을 실증하는 데 목적이 있습니다.
 
+<html>
+<body>
+<!--StartFragment--><html><head></head><body>
+논문 유형 | 제목 예시 | 설명
+-- | -- | --
+XAI-focused | “Explainable Synchronization: Interpreting Neural Timing Estimators for mmWave OFDM” | CNN 타이밍 추정기 해석
+Hybrid | “CNN-based Synchronizer with Interpretable FIR Decomposition” | FIR/CNN hybrid 구조 분석
+System-level | “Real-time Deployment of Explainable Neural Synchronizer on RFSoC” | 실제 시스템에서 해석 가능한 Sync 구조 구현
+
+</body></html><!--EndFragment-->
+</body>
+</html>
