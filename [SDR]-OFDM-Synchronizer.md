@@ -1,3 +1,53 @@
+# 📘 CNN-Based Synchronization under Beam Misalignment
+
+This document outlines the shift in training objectives and architectural strategies for CNN-based synchronizers when transitioning from **low-SNR** scenarios to **beam misalignment** environments, specifically in mmWave/THz systems.
+
+---
+
+## 📌 Overview
+
+| Scenario         | Goal of CNN                    | Target Signal Issue                  | What CNN Learns                     |
+|------------------|--------------------------------|--------------------------------------|-------------------------------------|
+| **Low SNR**       | Denoise + Peak Sharpening      | Preamble is buried in noise          | Clean peak shape                    |
+| **Beam Misalignment** | Spatial Correction + Robust Peak Detection | Preamble is directionally distorted | Correct sync offset despite peak deformation |
+
+---
+
+## 🎯 1. Problem in Conventional CNN (Low SNR Trained)
+
+- Assumes **preamble shape is fixed** (e.g., Schmidl-Cox peak).
+- Trained to **denoise the correlation output**.
+- Fails when correlation peak is structurally deformed (as in misalignment).
+
+> ❌ CNN trained on low-SNR cannot generalize to misaligned beams because the peak is not merely noisy — it's wrong.
+
+---
+
+## 🧠 2. Why Beam Misalignment is Different
+
+| Aspect         | Low SNR              | Beam Misalignment             |
+|----------------|----------------------|-------------------------------|
+| SNR loss cause | High noise floor     | Reduced signal projection     |
+| Signal shape   | Preserved            | Spatially distorted           |
+| Peak visibility| Noisy but recoverable| Shifted, flattened, or split  |
+| CNN strategy   | Denoising            | Spatial interpretation        |
+
+---
+
+## 🔁 3. Updated Training Strategy for Misalignment
+
+### ✅ A. Change of Target
+- From: correlation waveform
+- To: **sync offset index**
+  - One-hot classification (`CrossEntropy`)
+  - Soft-argmax regression (`MSE`)
+
+```python
+target = np.zeros(signal_len)
+target[sync_index] = 1.0
+
+
+
 # 📡 Baseline Synchronization Schemes for mmWave OFDM Systems
 
 This page documents the baseline synchronization methods used for comparison with the proposed learning-based synchronizer under mmWave channels, especially with beam misalignment and low-SNR challenges.
