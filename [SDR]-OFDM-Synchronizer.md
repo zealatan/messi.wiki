@@ -1,3 +1,71 @@
+<html>
+<body>
+<!--StartFragment--><html><head></head><body>
+항목 | 값
+-- | --
+Modulation | OFDM, QPSK
+FFT size | 64
+CP length | 16
+Preamble | Fixed (Schmidl-Cox 또는 Zadoff-Chu)
+Channel | Multipath (L=3~5), Beam misalignment 가능
+SNR range | 0~20 dB
+Evaluation Metric | Timing offset MSE, Miss detection rate, Sync delay
+
+</body></html><!--EndFragment-->
+</body>
+</html>
+
+
+<html>
+<body>
+<!--StartFragment--><html><head></head><body>
+항목 | 내용
+-- | --
+Preamble | 2× identical half symbols (PN or BPSK)
+Correlator | Autocorrelation:  P[d]=∑r[n]⋅r∗[n+D]P[d] = \sum r[n] \cdot r^*[n+D]
+Metric | SC metric:  [ M[d] = \frac{
+TO 추정 | TO=arg⁡max⁡dM[d]\text{TO} = \arg\max_d M[d]
+특이사항 | CFO 영향을 받음, Peak flatten 발생 가능
+
+</body></html><!--EndFragment-->
+</body>
+</html>
+
+
+
+<html>
+<body>
+<!--StartFragment--><html><head></head><body>
+항목 | 내용
+-- | --
+Preamble | Known Zadoff-Chu (ZC) sequence (root = 29 등)
+Correlator | Cross-correlation with known preamble: C[d]=∑r[n]⋅p∗[n−d]C[d] = \sum r[n] \cdot p^*[n-d]
+Metric | [ M[d] =
+TO 추정 | TO=arg⁡max⁡dM[d]\text{TO} = \arg\max_d M[d]
+특이사항 | CFO에 민감, alignment 높을 땐 매우 정확
+
+</body></html><!--EndFragment-->
+</body>
+</html>
+
+
+
+<html>
+<body>
+<!--StartFragment--><html><head></head><body>
+항목 | 내용
+-- | --
+Input | [Re, Im] of raw samples (fixed length, e.g. 128~256)
+Label | One-hot at true TO
+Model | 1D CNN (2 Conv + 1 FC + Softmax), kernel size 5~9
+Loss | Cross-entropy
+TO 추정 | TO=arg⁡max⁡dsoftmax output\text{TO} = \arg\max_d \text{softmax output}
+특이사항 | 잡음에 강하지만, multi-path 및 misalignment 상황에 취약 가능성 있음
+
+</body></html><!--EndFragment-->
+</body>
+</html>
+
 # 📡 Neural Correlator Synchronization Wiki
 
 ## 🧭 목적
