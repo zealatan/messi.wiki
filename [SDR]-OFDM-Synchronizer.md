@@ -1,4 +1,128 @@
+# 📡 Neural Correlator Synchronization Wiki
 
+## 🧭 목적
+
+이 문서는 OFDM 시스템의 타이밍 동기화 구조 중 Schmidl-Cox 방식(SC)을 기반으로,
+이를 신경망(CNN, ELM) 기반으로 대체하거나 확장하는 방법을 설명한다.
+특히, FIR 필터와 Neural Denoising 구조의 관계를 중점적으로 분석한다.
+
+---
+
+## 1. 🧠 전통적 Schmidl-Cox (SC) 동기화 구조
+
+### 1.1 구성 요소
+
+1. **Auto-correlation**:
+   $$
+   P[d] = \left| \sum_{n=0}^{N/2 - 1} r[n + d] \cdot r^*[n + d + N/2] \right|^2
+   $$
+
+2. **Energy Normalization**:
+   $$
+   R[d] = \sum_{n=0}^{N/2 - 1} |r[n + d + N/2]|^2
+   $$
+
+3. **Timing Metric**:
+   $$
+   M[d] = \frac{P[d]}{(R[d])^2}
+   $$
+
+4. **Offset Estimation**:
+   $$
+   \hat{\tau} = \arg\max_d M[d]
+   $$
+
+---
+
+## 2. 🔧 FIR Filter 후처리
+
+### 목적
+- $P[d]$는 노이즈에 민감하여 peak 검출이 불안정
+- FIR 필터로 smoothing 처리하여 안정성 확보
+
+### FIR 예시
+- Moving Average Filter:
+  $$
+  \tilde{M}[d] = M[d] * h_{\text{FIR}}, \quad h = \frac{1}{N}[1, 1, \dots, 1]
+  $$
+
+---
+
+## 3. 🤖 ELM-Based Synchronizer (WCL 2020)
+
+### 구조
+
+1. Cross-correlation metric 계산:
+   $$
+   \Gamma_t = \left| \mathbf{s}^H \cdot \mathbf{y}_{t:t+N_s-1} \right|^2
+   $$
+
+2. Metric 벡터:
+   $$
+   g = [\Gamma_0, \Gamma_1, \dots, \Gamma_{M-N_s-1}]^T
+   $$
+
+3. 정규화:
+   $$
+   \bar{g} = \frac{g}{\|g\|_2}
+   $$
+
+4. ELM 네트워크:
+   - 입력: $\bar{g}$
+   - 은닉층: $\sigma(W \bar{g} + b)$
+   - 출력 weight: $\Upsilon = T H^\dagger$
+   - 출력: $\hat{\tau} = \arg\max |\Upsilon \cdot \sigma(W \bar{g} + b)|$
+
+---
+
+## 4. 🧠 CNN-Based Synchronizer
+
+### 구조
+
+- Input: raw I/Q time-domain signal
+- Conv1D layers: correlation-like feature 추출
+- Deep layers: FIR-like smoothing
+- Output: sync metric 또는 $\hat{\tau}$ 직접 추정
+
+### 구조 대응
+
+| SC 구성 | CNN 대응 |
+|--------|----------|
+| Auto-corr | Conv1D kernel |
+| FIR filter | Conv + ReLU + Norm |
+| Timing metric | CNN output |
+| argmax | classifier or post-process |
+
+---
+
+## 5. 🧽 Neural Denoising Filter
+
+### 제안 구조
+
+> FIR filter를 고정 계수가 아닌 CNN으로 대체하여 denoise + peak enhancement 수행
+
+```text
+Input: SC metric g(t)
+→ [Conv1D(kernel=5), ReLU, Norm]
+→ [Conv1D(kernel=5), ReLU]
+→ Output: denoised metric
+
+<html>
+<body>
+<!--StartFragment--><html><head></head><body>
+항목 | SC + FIR | ELM | CNN | CNN Denoiser
+-- | -- | -- | -- | --
+입력 | Raw IQ → Auto-corr | Precomputed corr | Raw I/Q | SC metric
+필터 | Fixed FIR | 1-layer learned | Fully learned | Selective denoising
+일반화 | 낮음 | 보통 | 높음 | 높음
+학습 | 불필요 | 빠름 | 깊음 | 얕거나 깊음
+적용성 | 높음 | 높음 | 중간 | 높음
+
+</body></html><!--EndFragment-->
+</body>
+</html>
+
+--------------------------------------------------------------------------------------------
 논문 유형 | 제목 예시 | 설명
 -- | -- | --
 XAI-focused | “Explainable Synchronization: Interpreting Neural Timing Estimators for mmWave OFDM” | CNN 타이밍 추정기 해석
