@@ -123,3 +123,147 @@ ZCU216 보드는 CNN 기반 OFDM 동기화 구조를 FPGA 상에서 검증하고
 - [Xilinx RFDC Example Design Guide](https://docs.xilinx.com/)
 - [OFDM CNN Synchronizer 논문 템플릿 예시](https://ieeexplore.ieee.org/)
 
+# RFSoC FPGA 기반 OFDM Synchronizer 구현 플로우
+
+---
+
+## ✅ 개요
+
+이 문서는 **Xilinx ZCU216 RFSoC 보드**에서 **OFDM Synchronizer**를 구현하는 전체적인 순서를 다음과 같이 제안합니다:
+
+```
+1) RFSoC 설정 (RFDC, DDC, Clocking)
+2) DMA 설계 (AXI4-Stream 연결)
+3) Memory Copy 구조 (Host 또는 PS ↔ PL)
+4) Synchronizer 구현 (CNN or SC/ZC)
+```
+
+---
+
+## 1️⃣ RFSoC 설정 (RFDC + Clocking + DDC)
+
+### 🎯 목표
+- RF-ADC/DAC 및 DDC 블록 활성화
+- Sampling clock, Tile sync 등 RF 기능 정렬
+
+### 📋 작업 구성
+
+- Vivado에서 `Zynq UltraScale+ RFDC` IP 추가
+  - 사용할 Tile/Channel 지정
+  - DDC: Decimation, Mixer(NCO), Complex 모드
+- `Clocking Wizard` 구성: RF Tile 및 PL 클럭 제공
+- `SYSREF`, `Multi-Tile Sync` 설정: 타일 간 동기화 필수
+- DDC 테스트: loopback 방식으로 I/Q 추출 확인
+
+---
+
+## 2️⃣ DMA 설계 (AXI4-Stream 기반 데이터 연동)
+
+### 🎯 목표
+- PL과 PS 또는 Host 간의 고속 데이터 송수신
+
+### 📋 작업 구성
+
+- Vivado에서 `AXI DMA` IP 설정
+  - MM2S/S2MM 채널 모두 활성화
+  - Scatter-Gather 비활성화 (Simple Mode)
+- `AXI Interconnect` 또는 `SmartConnect`로 연결
+- `AXI GPIO` 또는 `AXI Lite` 통해 PS 제어 연결
+- CNN block 또는 buffer와 직접 연결
+
+---
+
+## 3️⃣ Memory Copy 구조 (Host ↔ PL)
+
+### 🎯 목표
+- CNN input/output 데이터를 실시간으로 주고받기
+
+### 📋 구성 방식
+
+| 경로 | 설명 |
+|------|------|
+| PL → Host | AXI DMA → PCIe (XDMA) → Host 메모리 저장 |
+| Host → PL | Host → PCIe → FPGA BRAM or CNN 입력 버퍼 |
+| CNN 내부 | input buffer → CNN block → output buffer |
+
+> ✅ **Host 중심 처리 구조가 성능/개발 속도에서 유리**
+
+### 💡 참고
+
+- PS 대신 Host 사용 시 PyTorch, 시각화, 데이터 로깅 수월
+- AXI-Stream → FIFO → CNN 구조에서 CDC 주의
+- CNN 결과: `sync_metric`, `peak_pos`, `valid_flag` 등 저장
+
+---
+
+## 4️⃣ Synchronizer 구현 (CNN / Schmidl-Cox / Zadoff-Chu)
+
+### 🎯 목표
+- 실시간 동기화 처리를 FPGA 내부에서 수행
+
+### 📋 구현 방식 선택
+
+#### ✅ A. CNN 기반 (HLS or RTL)
+- 입력: 복소수 OFDM 샘플 (`[Re, Im]`)
+- 출력: `sync_metric`, `peak`, `offset`
+- 구조: 1D Convolution → Activation → Output
+- Quantization 필요 (ex. Q1.15)
+
+#### ✅ B. Classic 방식 (SC, ZC)
+- Auto-correlation or Cross-correlation
+- FIR 기반 슬라이딩 윈도우 구조
+- Peak detector 포함
+
+#### ✅ C. Host 기반 CNN
+- CNN inference는 PyTorch에서
+- FPGA는 단순 Preprocessing (Autocorr, FFT 등)
+
+---
+
+## 📐 최종 시스템 구조 예시
+
+```
+[ RF-ADC + DDC ]
+       ↓
+[ CNN / SC / ZC (FPGA) ]
+       ↓
+[ DMA → Host or PS ]
+```
+
+---
+
+## 📊 비교 요약
+
+| 항목 | FPGA(PL) | PS (ARM) | Host (x86) |
+|------|----------|----------|-------------|
+| CNN Inference | ✅ 가능 (HLS/RTL) | ❌ 비효율 | ✅ 강력 |
+| 실시간성 | ✅ 우수 | ❌ 제한 | ⭕ 상황에 따라 |
+| 디버깅, 시각화 | ❌ 제한 | ⭕ UART/LED | ✅ 매우 우수 |
+| Throughput | ✅ Gbps급 | ❌ DMA 의존 | ✅ PCIe 기반 |
+
+---
+
+## 🔚 결론
+
+> 🎯 OFDM 동기화 구조는 다음 순서로 구현하는 것이 이상적입니다:
+
+```
+1. RFDC 설정: ADC, Clock, DDC 등 설정
+2. DMA 연결: CNN 전/후단 AXI 연결
+3. Memory Copy: Host ↔ FPGA 구조 완비
+4. Synchronizer: CNN or SC/ZC 구조 구현
+```
+
+CNN이 복잡하거나 실시간성보다 정확도가 중요할 경우, **CNN inference는 Host에서**,  
+CNN을 경량화하거나 실시간 처리가 핵심일 경우 **PL 내 구현(HLS, RTL)** 이 권장됩니다.
+
+---
+
+## 📎 참고 자료
+
+- [Xilinx ZCU216 RFSoC 보드 소개](https://www.xilinx.com/products/boards-and-kits/zcu216.html)
+- [Xilinx RFDC Example Designs](https://docs.xilinx.com/)
+- [AXI DMA + CNN 구조 예제](https://github.com/Xilinx/Vitis-Tutorials)
+
+
+
