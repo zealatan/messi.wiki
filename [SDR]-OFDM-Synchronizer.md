@@ -1,3 +1,18 @@
+논문 계획
+1. 리터리처 리뷰
+2. 채널환경
+-AWGN
+-Multipath and doppler effect
+-Beam misalignment mmwave channel
+3. 알고리즘(학습 ground truth for cnn training)
+- one hot decoding
+- soft label
+- schmidle cox/ zadoff chu seqence peak it self
+- denoise filter added 
+4. 시뮬레이션 결과
+- timing offset error
+- BER vs SNR 
+
 # 🔍 Analytical Comparison: Beam Misalignment vs. Low SNR in Synchronization
 
 This section provides mathematical modeling to understand how **beam misalignment** and **low SNR** affect the synchronization behavior of OFDM systems differently.
@@ -6,88 +21,60 @@ This section provides mathematical modeling to understand how **beam misalignmen
 
 ## 4.1 Array Gain Loss from Beam Misalignment
 
-Consider a ULA with \( N \) antennas and steering vector:
+Consider a ULA with N antennas and steering vector:
 
-\[
-\mathbf{a}(\theta) = \frac{1}{\sqrt{N}} \left[1, e^{j\pi \sin(\theta)}, \dots, e^{j\pi (N-1)\sin(\theta)}\right]^T
-\]
+    a(θ) = (1/sqrt(N)) * [1, e^{jπsin(θ)}, ..., e^{jπ(N-1)sin(θ)}]^T
 
-The **effective array gain** under beam misalignment \( \Delta \theta \) is:
+Effective array gain under beam misalignment Δθ:
 
-\[
-G(\Delta \theta) = \left|\mathbf{a}^H(\theta) \cdot \mathbf{a}(\theta + \Delta \theta)\right|^2
-\]
+    G(Δθ) = |a^H(θ) * a(θ + Δθ)|^2
 
-This gain degrades approximately as a squared sinc function:
+Approximate as squared sinc:
 
-\[
-G(\Delta \theta) \approx \left| \frac{\sin\left( N \pi \Delta \psi / 2 \right)}{N \sin\left( \pi \Delta \psi / 2 \right)} \right|^2, \quad \text{where } \Delta \psi = \sin(\theta + \Delta\theta) - \sin(\theta)
-\]
+    G(Δθ) ≈ | sin(NπΔψ/2) / (N sin(πΔψ/2)) |^2
+    where Δψ = sin(θ + Δθ) - sin(θ)
 
 ---
 
 ## 4.2 CIR Deformation due to Misalignment
 
-The mmWave CIR can be modeled as:
+mmWave CIR model:
 
-\[
-h[n] = \sum_{\ell=1}^{L} \alpha_\ell \cdot g(\Delta \theta_\ell) \cdot \delta(n - \tau_\ell)
-\]
+    h[n] = Σ_{l=1}^{L} α_l * g(Δθ_l) * δ(n - τ_l)
 
-Where:
-
-- \( \alpha_\ell \): original complex gain of path \( \ell \)
-- \( g(\Delta \theta_\ell) \): spatial gain loss from misalignment
-- \( \delta(\cdot) \): delay tap
-
-**Beam misalignment reduces the magnitude of dominant taps** and causes energy dispersion → CIR becomes flatter.
+Beam misalignment reduces main tap energy and flattens CIR.
 
 ---
 
 ## 4.3 Auto-Correlation Metric Under Misalignment
 
-The Schmidl-Cox synchronization metric is:
+Schmidl-Cox timing metric:
 
-\[
-P[d] = \sum_{n=0}^{N/2 - 1} r[n + d] \cdot r^*[n + d + N/2]
-\]
+    P[d] = Σ r[n+d] * r*[n + d + N/2]
 
-If \( r[n] \) is beam-misaligned, then its phase and amplitude deviate:
+Received signal under misalignment:
 
-\[
-r[n] = s[n] \cdot g(\Delta\theta) + w[n]
-\]
+    r[n] = s[n] * g(Δθ) + w[n]
 
-Thus, the correlation becomes:
+Then:
 
-\[
-P[d] \approx g(\Delta\theta)^2 \cdot \sum_{n} |s[n]|^2 + \text{destructive cross-terms}
-\]
+    P[d] ≈ g(Δθ)^2 * Σ|s[n]|^2 + (destructive cross-terms)
 
-→ This results in **peak flattening or disappearance**.
+→ Peak flattens or disappears due to phase mismatch.
 
 ---
 
 ## 4.4 Cross-Correlation (Zadoff-Chu) Behavior
 
-With known preamble \( z[n] \), the cross-correlation is:
+With ZC preamble z[n]:
 
-\[
-R[d] = \sum_{n=0}^{N - 1} r[n + d] \cdot z^*[n]
-\]
+    R[d] = Σ r[n + d] * z*[n]
 
-Misalignment leads to:
+Beam misalignment causes phase mismatch → spread peak
 
-- \( r[n] \) not matching \( z[n] \) in phase
-- ⇒ Cross-correlation peak becomes **wider and lower**
+    Var(R[d]) ∝ Σ Var(r[n + d])
 
-Variance increases:
-
-\[
-\text{Var}(R[d]) \propto \sum_{n=0}^{N-1} \text{Var}(r[n + d])
-\]
-
-→ Causing **jitter and timing ambiguity**
+→ Correlation peak becomes broader and less reliable.
 
 ---
 
@@ -95,35 +82,33 @@ Variance increases:
 
 - Low SNR case:
 
-\[
-r[n] = s[n] + w[n], \quad w[n] \sim \mathcal{CN}(0, \sigma^2)
-\]
+      r[n] = s[n] + w[n],  where w[n] ∼ CN(0, σ^2)
 
 - Beam misalignment case:
 
-\[
-r[n] = g(\Delta\theta) \cdot s[n] + w[n]
-\]
+      r[n] = g(Δθ) * s[n] + w[n]
 
-→ Effective SNR:
+Effective SNR:
 
-\[
-\text{SNR}_{\text{eff}} = G(\Delta\theta) \cdot \text{SNR}
-\]
+      SNR_eff = G(Δθ) × SNR
 
-But critically, **correlation structure is preserved under low SNR, but lost under misalignment**.
+Key distinction:
+
+- Low SNR: Peak shape is intact but noisy
+- Misalignment: Peak structure is distorted
 
 ---
 
 ## ✅ Summary of Differences
 
-| Factor               | Low SNR                         | Beam Misalignment                         |
-|----------------------|----------------------------------|--------------------------------------------|
-| CIR shape            | Same shape, noisy                | Flattened, multi-tap due to path mismatch  |
-| Auto-corr            | Noisy but aligned peak           | Peak distorted, flattened or lost          |
-| Cross-corr           | Sharp but low amplitude peak     | Broadened, jittery peak                    |
-| Peak position        | Accurate, just noisy             | Biased, may shift                          |
-| Sync failure cause   | Noise dominates                  | Structural mismatch                        |
+| Factor             | Low SNR                | Beam Misalignment                  |
+|--------------------|------------------------|------------------------------------|
+| CIR shape          | Preserved + noise      | Flattened, tap-spread              |
+| Auto-corr peak     | Noisy but centered     | Flattened, may shift or vanish     |
+| Cross-corr peak    | Sharp, reduced amp     | Spread, reduced amplitude          |
+| Peak jitter        | Gaussian               | Biased or multi-modal              |
+| Sync failure cause | Noise dominates        | Structural mismatch (non-coherent) |
+
 
 ---
 
