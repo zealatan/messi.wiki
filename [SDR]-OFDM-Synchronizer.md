@@ -1,3 +1,137 @@
+# 🔍 Analytical Comparison: Beam Misalignment vs. Low SNR in Synchronization
+
+This section provides mathematical modeling to understand how **beam misalignment** and **low SNR** affect the synchronization behavior of OFDM systems differently.
+
+---
+
+## 4.1 Array Gain Loss from Beam Misalignment
+
+Consider a ULA with \( N \) antennas and steering vector:
+
+\[
+\mathbf{a}(\theta) = \frac{1}{\sqrt{N}} \left[1, e^{j\pi \sin(\theta)}, \dots, e^{j\pi (N-1)\sin(\theta)}\right]^T
+\]
+
+The **effective array gain** under beam misalignment \( \Delta \theta \) is:
+
+\[
+G(\Delta \theta) = \left|\mathbf{a}^H(\theta) \cdot \mathbf{a}(\theta + \Delta \theta)\right|^2
+\]
+
+This gain degrades approximately as a squared sinc function:
+
+\[
+G(\Delta \theta) \approx \left| \frac{\sin\left( N \pi \Delta \psi / 2 \right)}{N \sin\left( \pi \Delta \psi / 2 \right)} \right|^2, \quad \text{where } \Delta \psi = \sin(\theta + \Delta\theta) - \sin(\theta)
+\]
+
+---
+
+## 4.2 CIR Deformation due to Misalignment
+
+The mmWave CIR can be modeled as:
+
+\[
+h[n] = \sum_{\ell=1}^{L} \alpha_\ell \cdot g(\Delta \theta_\ell) \cdot \delta(n - \tau_\ell)
+\]
+
+Where:
+
+- \( \alpha_\ell \): original complex gain of path \( \ell \)
+- \( g(\Delta \theta_\ell) \): spatial gain loss from misalignment
+- \( \delta(\cdot) \): delay tap
+
+**Beam misalignment reduces the magnitude of dominant taps** and causes energy dispersion → CIR becomes flatter.
+
+---
+
+## 4.3 Auto-Correlation Metric Under Misalignment
+
+The Schmidl-Cox synchronization metric is:
+
+\[
+P[d] = \sum_{n=0}^{N/2 - 1} r[n + d] \cdot r^*[n + d + N/2]
+\]
+
+If \( r[n] \) is beam-misaligned, then its phase and amplitude deviate:
+
+\[
+r[n] = s[n] \cdot g(\Delta\theta) + w[n]
+\]
+
+Thus, the correlation becomes:
+
+\[
+P[d] \approx g(\Delta\theta)^2 \cdot \sum_{n} |s[n]|^2 + \text{destructive cross-terms}
+\]
+
+→ This results in **peak flattening or disappearance**.
+
+---
+
+## 4.4 Cross-Correlation (Zadoff-Chu) Behavior
+
+With known preamble \( z[n] \), the cross-correlation is:
+
+\[
+R[d] = \sum_{n=0}^{N - 1} r[n + d] \cdot z^*[n]
+\]
+
+Misalignment leads to:
+
+- \( r[n] \) not matching \( z[n] \) in phase
+- ⇒ Cross-correlation peak becomes **wider and lower**
+
+Variance increases:
+
+\[
+\text{Var}(R[d]) \propto \sum_{n=0}^{N-1} \text{Var}(r[n + d])
+\]
+
+→ Causing **jitter and timing ambiguity**
+
+---
+
+## 4.5 SNR Degradation vs. Beam Misalignment
+
+- Low SNR case:
+
+\[
+r[n] = s[n] + w[n], \quad w[n] \sim \mathcal{CN}(0, \sigma^2)
+\]
+
+- Beam misalignment case:
+
+\[
+r[n] = g(\Delta\theta) \cdot s[n] + w[n]
+\]
+
+→ Effective SNR:
+
+\[
+\text{SNR}_{\text{eff}} = G(\Delta\theta) \cdot \text{SNR}
+\]
+
+But critically, **correlation structure is preserved under low SNR, but lost under misalignment**.
+
+---
+
+## ✅ Summary of Differences
+
+| Factor               | Low SNR                         | Beam Misalignment                         |
+|----------------------|----------------------------------|--------------------------------------------|
+| CIR shape            | Same shape, noisy                | Flattened, multi-tap due to path mismatch  |
+| Auto-corr            | Noisy but aligned peak           | Peak distorted, flattened or lost          |
+| Cross-corr           | Sharp but low amplitude peak     | Broadened, jittery peak                    |
+| Peak position        | Accurate, just noisy             | Biased, may shift                          |
+| Sync failure cause   | Noise dominates                  | Structural mismatch                        |
+
+---
+
+These equations and models form the mathematical backbone of why beam misalignment affects synchronization more destructively than low SNR, despite similar effective SNR reduction.
+
+
+
+
 # 📘 CNN-Based Synchronization under Beam Misalignment
 
 This document outlines the shift in training objectives and architectural strategies for CNN-based synchronizers when transitioning from **low-SNR** scenarios to **beam misalignment** environments, specifically in mmWave/THz systems.
