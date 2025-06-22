@@ -375,3 +375,110 @@ ZCU216 RFSoC 보드에서 **OFDM baseband 신호**를 안정적으로 수신하�
 - [RFSoC RFDC MTS Application Note](https://docs.xilinx.com/r/en-US/xapp1305-mts-rfdc)
 - [RFDC Vivado Example Designs (GitHub)](https://github.com/Xilinx/rfdc-examples)
 
+
+## 1.1 RFDC IP 설정 (Zynq UltraScale+ RFSoC RF Data Converter)
+
+---
+
+### 🎯 목표
+
+ZCU216 보드의 **RF-ADC를 활성화하고, DDC를 통해 복소수 baseband 신호**를 출력할 수 있도록 RFDC IP를 설정합니다. 이 작업은 모든 데이터 수신 체인의 기반입니다.
+
+---
+
+### ✅ 기본 사양 개요 (ZCU216 기준)
+
+| 항목 | 내용 |
+|------|------|
+| 보드 | ZCU216 (RFSoC Gen3, XCZU49DR) |
+| 지원 ADC 채널 수 | 16 (4개 타일 × 4 채널) |
+| 최대 ADC 속도 | 4.096 GSPS |
+| Mixer (NCO) | Coarse + Fine 지원 |
+| DDC Decimation | 2, 4, 8, 16 (2단계 가능) |
+| Output 모드 | Real or Complex (I/Q) |
+
+---
+
+### 🛠️ Vivado 설정 절차
+
+#### 🔹 1. RFDC IP 블록 추가
+1. Vivado Block Design에서 "RFSoC RF Data Converter" IP 추가
+2. RFDC IP를 더블클릭하여 설정 창으로 진입
+
+#### 🔹 2. ADC Tile 활성화
+- "Converter Type" → `ADC` 선택
+- `Tile 0` → `Enable Tile`: ✔️
+  - 채널 선택: `ADC0`, `ADC1` (OFDM 수신용)
+  - Resolution: `14-bit`
+  - Sampling Rate: `4096 MSPS`
+
+#### 🔹 3. DDC 설정 (각 ADC 채널 별)
+- `Enable Mixer/Decoder (DDC)`: ✔️
+- `Mixer Type`: Coarse + Fine (둘 다 활성화)
+- `Mixer Output Data Type`: **Complex** (I/Q)
+- `Mixer Mode`: Real to Complex (R2C)
+- `NCO Frequency`: 원하는 IF (예: `1250 MHz`)
+- `Decimation`: 4 또는 8 (→ 최종 1024 or 512 MSPS)
+
+> ⚠ **Decimation 값과 CNN 입력 대역폭 매칭 고려 필요**
+
+---
+
+### 📌 예시: OFDM 대역폭에 맞는 DDC 설정
+
+| OFDM Bandwidth | Sampling Rate (ADC) | Decimation | CNN Input Rate |
+|----------------|----------------------|------------|----------------|
+| 100 MHz        | 4096 MSPS            | 8          | 512 MSPS       |
+| 20 MHz         | 2048 MSPS            | 16         | 128 MSPS       |
+
+> ✅ CNN은 일반적으로 수백 MSPS에서 학습된 모델로 적용되므로 **Decimation은 반드시 적용해야 함**
+
+---
+
+### 🔄 인터페이스 설정 (Output Port 구성)
+
+- `Enable AXI-Stream Interface`: ✔️
+- `Enable TREADY`: ✔️
+- `Include AXI4-Lite Control`: ✔️ (PS 제어용)
+- `Fabric Clock`: `AXI4-Stream clock`과 일치하게 설정
+- ADC마다 `m00_axis`, `m01_axis`로 출력됨
+
+---
+
+### 🧪 시뮬레이션 및 디버깅 팁
+
+| 점검 항목 | 방법 |
+|-----------|------|
+| DDC 작동 확인 | Sine 입력 → Complex I/Q 출력 확인 |
+| Mixer 주파수 적용 | NCO 설정값에 따른 주파수 이동 확인 |
+| Complex 모드 확인 | I, Q 성분이 존재하는지 |
+| Clock 동기화 | PL Clk / RF Tile Clk / SYSREF 일치 여부 |
+
+---
+
+### ⚠️ 주의사항
+
+- 복수의 Tile을 사용할 경우 **MTS(Multi-Tile Sync)** 필수
+- DDC 설정에서 NCO 주파수와 입력 신호의 IF가 정확히 일치해야 함
+- Complex output 모드에서는 CNN 구조도 I/Q 분리 전제하에 설계 필요
+- Decimation이 클수록 latency 증가, DMA clock도 조정 필요
+
+---
+
+### 📎 참고 자료
+
+- [PG269: RF Data Converter v2.5 (Xilinx)](https://docs.xilinx.com/r/en-US/pg269-rf-data-converter)
+- [ZCU216 Board User Guide](https://docs.xilinx.com/r/en-US/ug1411-zcu216-eval-board)
+
+---
+
+### ✅ 최종 체크리스트
+
+- [ ] Tile 및 채널 활성화 완료
+- [ ] Mixer/NCO 주파수 설정 완료
+- [ ] Complex I/Q 출력 설정됨
+- [ ] Decimation 적절하게 설정
+- [ ] AXI-Stream 인터페이스 활성화
+- [ ] PL Clock 및 SYSREF 동기화
+
+
