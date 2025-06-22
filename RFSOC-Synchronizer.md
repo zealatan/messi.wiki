@@ -267,3 +267,111 @@ CNN을 경량화하거나 실시간 처리가 핵심일 경우 **PL 내 구현(H
 
 
 
+# 1단계: RFSoC 설정 – RFDC, Clocking, DDC 구성
+
+---
+
+## 🎯 목표
+
+ZCU216 RFSoC 보드에서 **OFDM baseband 신호**를 안정적으로 수신하기 위한 ADC 설정, DDC 구성, 클럭 동기화 등을 완료하는 단계입니다.
+
+---
+
+## ✅ 구성 요소 요약
+
+| 구성 요소 | 설명 |
+|-----------|------|
+| RFDC IP   | RF-ADC 및 RF-DAC 컨트롤 |
+| DDC       | Intermediate Frequency (IF) → Baseband 변환 |
+| Clocking  | Tile 간 동기화 및 샘플 정확도 확보 |
+| SYSREF    | Multi-Tile Synchronization 신호 |
+
+---
+
+## 📋 Step-by-Step: Vivado 설정
+
+### 1.1 RFDC IP 설정 (Zynq UltraScale+ RFSoC RF Data Converter)
+
+- Vivado Block Design에 `Zynq RFSoC RF Data Converter` IP 추가
+- `ADC Tile` 탭에서 다음과 같이 설정:
+  - Tile 0 활성화 (예: ADC0, ADC1 사용)
+  - **Sampling Rate**: 2~4 GSPS
+  - Enable `DDC`: ✔️
+  - Complex Output: ✔️
+  - Mixer Mode: `Coarse + Fine` (NCO 사용)
+  - NCO Frequency: 설정하려는 IF (예: 1.25 GHz)
+  - Decimation Factor: `4` (→ 1GSPS → 250 MSPS)
+
+- DAC 필요 시 동일 방식으로 설정
+
+### 1.2 DDC 설정 요약
+
+| 항목 | 설정 예 |
+|------|---------|
+| Input Rate | 1000 MSPS |
+| Decimation | 4 |
+| Output Rate | 250 MSPS |
+| Mixer 설정 | NCO 주파수 = Carrier IF |
+| Output 모드 | Complex (I/Q) |
+
+> ✅ DDC를 설정하면 OFDM baseband 신호를 복소수로 바로 출력할 수 있습니다.
+
+---
+
+## ⏱️ 1.3 Clocking & MTS (Multi-Tile Synchronization)
+
+### Clock Wizard 설정
+
+- `PL Fabric Clock`: 예) 250 MHz or 125 MHz
+- `ADC/DAC Tile Clock`: External Clock or PLL 사용
+- SYSREF Enable: ✔️
+- Tile Sync: ✔️
+
+> 모든 Tile이 동일 클럭 및 SYSREF 하에 동기화되어야 **Subcarrier Misalignment** 문제를 방지할 수 있습니다.
+
+### Multi-Tile Sync 시나리오
+
+- `rfdc_mts_example.c` (Xilinx SDK 예제 코드) 사용
+- 각 Tile의 latency 및 offset 측정
+- `MTS Calibration` 수행 후 결과 저장
+
+---
+
+## 🧪 테스트 방법
+
+| 테스트 항목 | 방법 |
+|-------------|------|
+| ADC Enable 확인 | RFDC GUI → `enable_adc()` |
+| Sampling 확인 | ILA 또는 JTAG Debug로 샘플 캡처 |
+| DDC Output 검증 | 정현파 입력 후 Complex output 확인 |
+| Tile Sync 확인 | Multiple ADC tile → 동일 phase 출력 확인 |
+
+---
+
+## 🧠 팁: 실수 방지 체크리스트
+
+- [ ] Mixer/NCO 주파수가 입력 Carrier와 정확히 일치하는가?
+- [ ] SYSREF 연결 및 Enable 되어 있는가?
+- [ ] Decimation 값에 따라 FIFO/DMA 클럭도 조정했는가?
+- [ ] Complex 모드에서 I/Q 순서 확인했는가?
+- [ ] 여러 타일을 사용하는 경우 MTS 적용했는가?
+
+---
+
+## 📌 정리
+
+| 작업 항목 | 요약 |
+|-----------|------|
+| RFDC IP 설정 | ADC tile 활성화, DDC + Complex + NCO 설정 |
+| Clock Wizard | PL 및 Tile 클럭, SYSREF 설정 |
+| MTS 적용 | 여러 타일 사용 시 필수 |
+| 출력 확인 | ILA 또는 Memory capture로 확인 가능 |
+
+---
+
+## 📎 참고 자료
+
+- [Xilinx PG269 RFDC Product Guide](https://docs.xilinx.com/r/en-US/pg269-rf-data-converter)
+- [RFSoC RFDC MTS Application Note](https://docs.xilinx.com/r/en-US/xapp1305-mts-rfdc)
+- [RFDC Vivado Example Designs (GitHub)](https://github.com/Xilinx/rfdc-examples)
+
