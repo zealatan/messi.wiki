@@ -105,6 +105,67 @@ flowchart TD
   end
 ```
 
+
+
+# 📡 RFDC → DMA → CNN 구조 확장 로드맵 (현실 기반)
+
+이 문서는 ZCU216 RFSoC 환경에서 실제 RF 신호 기반 CNN 또는 OFDM 처리 구조로 확장하기 위한 실질적 시스템 설계 순서를 기술합니다.
+
+---
+
+## 🔁 시스템 확장 단계 (현실 순서 기준)
+
+### 1️⃣ RF Tile ↔ DMA 연동 (실 신호 입력)
+
+- **RFDC Tile**로부터 ADC 데이터 수신 (2560 MSPS 등)
+- **CDC FIFO / Clock Converter**로 clock domain crossing
+- **DMA IP (RDMA)**를 통해 신호를 DDR로 저장하거나 CNN 등 처리 블록으로 전송
+- DAC 출력까지 연결하면 full RF loop 구성 가능
+
+> ✅ 실 RF 신호를 기반으로 실험 수행  
+> ✅ CNN 또는 OFDM 동기화 구조에서 의미 있는 입력 확보
+
+---
+
+### 2️⃣ CNN / OFDM Processing Core 연동
+
+- 기존 `Adder → CNN`, `Adder → FFT/Equalizer` 등으로 교체
+- RDMA → CNN → WDMA 구조 확장
+- CNN은 PyTorch 기반 학습 모델을 HLS 또는 RTL로 변환하여 삽입
+
+> ✅ 실제 데이터 기반 CNN 성능 측정 가능  
+> ✅ FPGA에서의 latency, resource usage, 정확도 분석 가능
+
+---
+
+## 🔁 시스템 흐름도
+
+```mermaid
+flowchart TD
+  A[RFDC Tile ADC (s_axis)] --> B[CDC FIFO / Clock Converter]
+  B --> C[DMA Wrapper IP (AXI4-Stream Slave)]
+  C --> D[CNN / FFT Core]
+  D --> E[DMA Wrapper IP (AXI4-Stream Master)]
+  E --> F[DDR Write or RFDC Tile DAC (m_axis)]
+```
+
+---
+
+## ✅ 핵심 정리
+
+| 단계 | 목적 | 이유 |
+|------|------|------|
+| 1️⃣ RFDC 연동 | 실 신호 기반 실험 확보 | "데이터 없는 CNN"은 의미 없음 |
+| 2️⃣ CNN / OFDM 연동 | 처리 구조 성능 비교 | 기존 vs 딥러닝 처리 효과 검증 |
+
+---
+
+> 작성자: Messi  
+> 목적: RF 기반 CNN/OFDM 처리를 위한 구조 설계 및 검증 우선순위 정의
+
+
+
+
 ---
 
 ## 🔧 핵심 설계 포인트
