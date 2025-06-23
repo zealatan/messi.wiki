@@ -1,3 +1,74 @@
+
+# 🚀 OFDM Transceiver 확장 가이드 (ZCU216 + Custom DMA IP 기반)
+
+이 문서는 RF Tile ↔ Custom Memory Copy IP ↔ DDR 구조를 기반으로 OFDM Transceiver로 확장하는 방법을 설명합니다. 현재 구조는 CNN inference를 위한 DMA IP지만, AXI-Stream 기반이므로 OFDM 통신 시스템 전체로 확장 가능합니다.
+
+---
+
+## ✅ 구성 요소별 확장 가능성
+
+| 구성 요소 | 확장 가능 여부 | 설명 |
+|-----------|----------------|------|
+| **RF Tile (ADC/DAC)** | ✅ | 이미 AXI-Stream 기반 → OFDM baseband I/O에 적합 |
+| **Memory Copy IP** | ✅ | RDMA: OFDM Rx input / WDMA: Tx output 저장 |
+| **AXI4-Stream Path** | ✅ | OFDM 모듈 삽입 가능 (FFT, Equalizer, Demod 등) |
+| **AXI4-Lite 제어** | ✅ | PS로부터 FFT 크기, pilot 위치, 동기화 트리거 설정 가능 |
+
+---
+
+## 📐 OFDM Transceiver 구조 다이어그램
+
+```mermaid
+flowchart TD
+  RFDC_ADC[RF Tile ADC] -->|AXI-Stream| RDMA[RDMA from DDR]
+  RDMA -->|AXI-Stream| SYNC[Sync & CFO Compensator]
+  SYNC --> FFT[FFT Block]
+  FFT --> EQ[Channel Equalizer]
+  EQ --> DEMOD[Demodulator]
+  DEMOD -->|AXI-Stream| WDMA[WDMA to DDR]
+  WDMA -->|AXI-MM| DDR[(DDR Memory)]
+
+  subgraph PS Control
+    CTRL[AXI4-Lite: FFT size, pilot map, start pulse]
+  end
+```
+
+---
+
+## 🔧 핵심 설계 포인트
+
+1. **AXI-Stream 기반 OFDM 모듈화**
+   - 각 블록은 AXI4-Stream을 입출력으로 가지도록 설계 (Xilinx HLS 또는 RTL)
+
+2. **RFDC Clocking 고려**
+   - RFDC Tile의 Sampling Clock과 PL domain clock 간 CDC 필요
+
+3. **DMA IP 주변 인터페이스 확장**
+   - CNN 대신 FFT/EQ/DEMOD로 모듈 교체
+   - 각 블록의 latency 고려하여 FIFO 혹은 backpressure 대응 필요
+
+4. **PS 제어 기능 유지**
+   - FFT size, sync threshold, WDMA 주소 등은 PS에서 설정 가능해야 실험/튜닝에 유리
+
+---
+
+## 💡 고도화 아이디어
+
+| 확장 방향 | 설명 |
+|-----------|------|
+| CNN-based Equalizer | 기존 CNN Core를 Equalization 단계로 재활용 가능 |
+| Real-Time 모드 | WDMA 없이 DAC로 직접 전송 (burst모드 TDD 포함) |
+| Channel Estimation 블록 삽입 | Pilot 기반 LS/MMSE 등 |
+| Frequency Hopping 대응 | PS에서 FFT shift 제어 추가 |
+
+---
+
+## 🧠 결론
+
+Messi가 가진 Memory Copy IP와 RF Tile 구성은 단순 CNN Inference를 넘어서 **완전한 OFDM Transceiver**로 확장 가능한 유연한 구조입니다. 핵심은 각 baseband block을 AXI-Stream 인터페이스로 작성하고, 데이터 흐름을 정확히 통제하는 것입니다. 이 구조는 논문 실험뿐 아니라 제품 수준 IP로 발전시키기에도 이상적인 출발점입니다.
+
+
+
 https://github.com/open-sdr/openwifi/blob/master/doc/README.md#Understand-the-timestamp-of-WiFi-packet
 
 
