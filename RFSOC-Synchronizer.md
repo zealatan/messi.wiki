@@ -1,4 +1,98 @@
 
+# 🔌 RF Tile ↔ DMA IP 직접 연결 구조 설계 (ZCU216 기준)
+
+이 문서는 ZCU216 RFSoC의 RF Tile (ADC/DAC)을 Custom DMA IP와 직접 AXI4-Stream으로 연결하는 구조를 설명합니다. 중간에 PS나 PL의 다른 블록 없이 RF 데이터 스트림을 CNN/OFDM IP에 바로 연결하기 위한 설계입니다.
+
+---
+
+## 📡 시스템 개요
+
+```mermaid
+flowchart TD
+  A[RFDC Tile ADC (s_axis)] --> B[CDC FIFO or AXIS Clock Converter]
+  B --> C[DMA Wrapper IP (AXI4-Stream Slave)]
+  C --> D[DDR Write via AXI4]
+  D --> E[DDR Read]
+  E --> F[DMA Wrapper IP (AXI4-Stream Master)]
+  F --> G[CNN/Processing IP]
+  G --> H[DDR Write]
+  H --> I[RFDC Tile DAC (m_axis)]
+```
+
+---
+
+## 🎯 구성 요소 설명
+
+| 블록 | 설명 |
+|------|------|
+| RFDC Tile ADC | 2.048GSPS 샘플링된 I/Q 데이터 제공 |
+| CDC FIFO / AXIS Clock Converter | RFDC와 DMA IP 간 클럭 도메인 crossing |
+| DMA Wrapper | RDMA/WDMA FSM + AXI4-Lite 제어 + AXI4-MM 연결 |
+| DDR Memory | High-speed buffering 및 CNN inference 결과 저장 |
+| CNN or Processing IP | OFDM Sync, CNN 등 사용자 정의 블록 |
+| RFDC Tile DAC | 최종 파형 출력 |
+
+---
+
+## 🧱 Vivado IP Integrator 구성 순서
+
+1. **RFDC Wizard 설정**
+   - 1 or 2 channel ADC/DAC
+   - AXI4-Stream output mode
+   - Internal Mixer 사용 (RF → IF or BB)
+   - DDC/DUC 옵션 설정
+
+2. **CDC (AXI Clock Converter)**
+   - RFDC 출력 클럭과 PL 클럭 간 도메인 연결
+   - AXIS Clock Converter IP 사용
+
+3. **DMA Wrapper IP**
+   - 직접 구현 또는 기존 IP 기반
+   - AXI4-Stream + AXI4-MM + AXI4-Lite 구성
+
+4. **DDR 연결**
+   - ZCU216 DDR Memory Controller와 직접 연결 (AXI SmartConnect 권장)
+
+5. **CNN IP 또는 PL 가속기**
+   - AXI4-Stream 기반 CNN inference 블록 연결
+
+---
+
+## ⚠️ 설계시 주의사항
+
+- RFDC Tile과 DMA Wrapper 간 클럭이 다르면 반드시 CDC 필요
+- AXI4-Stream 경로는 TVALID/TREADY handshake가 지연 없이 이어져야 함
+- DDR controller의 bandwidth (e.g., HP port) 확인 필수
+- DMA IP는 버스트 길이(`AWLEN`/`ARLEN`) 및 alignment 설정 필요
+
+---
+
+## 🧪 테스트 전략
+
+| 테스트 항목 | 방법 |
+|-------------|------|
+| Data Throughput | ILA로 TDATA 관찰, DDR read/write 속도 측정 |
+| Frame Drop 확인 | TLAST 및 TVALID 핸드셰이크 분석 |
+| Synchronization Trigger | GPIO or PS에서 `ap_start` 제어 |
+| RF Loopback 실험 | ADC 입력을 DAC으로 송출하여 end-to-end 검증 |
+
+---
+
+## 📚 참고 문서
+
+- [UG1390 ZCU216 User Guide](https://docs.xilinx.com/)
+- [PG269 RFDC Wizard](https://docs.xilinx.com/)
+- [PG085 AXI4-Stream Interconnect](https://docs.xilinx.com/)
+- [PG153 AXI DMA](https://docs.xilinx.com/)
+
+---
+
+> 작성자: Messi  
+> 목적: CNN 기반 OFDM Synchronization 구조 설계 실현
+
+
+
+
 # ✅ DDR 입출력 정합성 테스트 (DDR I/O Consistency Test)
 
 이 문서는 RFSoC 기반 시스템에서 AXI4 Master 인터페이스를 통한 DRAM Write/Read 정합성을 검증하는 실험 절차를 설명합니다.
