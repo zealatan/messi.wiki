@@ -9,14 +9,14 @@
 
 ```mermaid
 flowchart TD
-  A[RFDC Tile ADC (s_axis)] --> B[CDC FIFO or AXIS Clock Converter]
-  B --> C[DMA Wrapper IP (AXI4-Stream Slave)]
+  A[RFDC Tile ADC s_axis] --> B[CDC FIFO or AXIS Clock Converter]
+  B --> C[DMA Wrapper AXI4-Stream Slave]
   C --> D[DDR Write via AXI4]
   D --> E[DDR Read]
-  E --> F[DMA Wrapper IP (AXI4-Stream Master)]
-  F --> G[CNN/Processing IP]
+  E --> F[DMA Wrapper AXI4-Stream Master]
+  F --> G[CNN or Processing IP]
   G --> H[DDR Write]
-  H --> I[RFDC Tile DAC (m_axis)]
+  H --> I[RFDC Tile DAC m_axis]
 ```
 
 ---
