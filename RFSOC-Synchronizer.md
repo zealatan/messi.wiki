@@ -1,3 +1,88 @@
+# 🧩 RFDC ↔ AXI-Stream CDC 설계 가이드
+
+## 📡 목적
+ZCU216 RFSoC에서 RFDC Tile(ADC/DAC)의 출력은 일반적으로 RF 샘플링 도메인 (sysref 기반)에서 동작합니다. 반면 PL 로직은 AXI4-Stream 클럭 도메인 (예: 250MHz)에서 동작하므로, 두 클럭 도메인 간의 안전한 데이터 전송을 위한 CDC(Clock Domain Crossing)가 필요합니다.
+
+---
+
+## ⛓️ 기본 연결 구조
+
+```text
+RFDC Tile (sysref domain)
+   ↓
+[CDC FIFO / Clock Crossing Adapter]
+   ↓
+AXI4-Stream Slave (PL domain)
+```
+
+---
+
+## 🔧 구현 방식
+
+| 방법 | 장점 | 주의점 |
+|------|------|--------|
+| **Xilinx AXIS Clock Converter IP** | IP 레벨 구현, 빠른 연결 | 설정 시 FIFO depth 고려 |
+| **Xilinx CDC FIFO IP** | 쓰기/읽기 클럭 분리 가능 | AXI handshaking은 직접 구현 |
+| **수동 FSM 기반 CDC** | 완전 커스터마이즈 가능 | 검증/디버깅 복잡 |
+
+> 대부분의 경우 **AXIS Clock Converter** 사용을 추천하며, Vivado에서 Drag & Drop 가능
+
+---
+
+## 🛠️ 필요한 신호 (AXI4-Stream 기준)
+
+| 신호 | 설명 | CDC 필요 여부 |
+|------|------|----------------|
+| `TVALID` | 전송 데이터 유효 | ✅ |
+| `TREADY` | 수신 가능 상태 | ✅ |
+| `TDATA`  | 전송 데이터 | ✅ |
+| `TLAST`  | Packet 끝 | ✅ (선택 사항) |
+
+---
+
+## ⚠️ 설계 시 고려사항
+
+- Clock Crossing 시 반드시 metastability 방지 → 2-stage synchronizer or FIFO 사용
+- AXI4-Stream은 handshake 기반이므로 `TVALID`/`TREADY` 처리 주의
+- FIFO 기반 CDC 시, **overflow** 및 **underflow** 방지 필수
+- `ap_rst_n`은 두 도메인에 개별 적용되며 async reset 고려
+
+---
+
+## 🧪 Debug & Verification Tips
+
+- Vivado ILA 삽입 후 `TVALID`, `TREADY`, FIFO 상태 관찰
+- FIFO의 `full`, `empty`, `overflow`, `underflow` 플래그 확인
+- Reset 타이밍이 양 클럭 도메인에서 일관되게 적용되었는지 확인
+- CDC 이후 데이터 정렬이 유지되는지 확인 (샘플 슬라이싱 체크)
+
+---
+
+## 📦 통합 시나리오 예시
+
+```mermaid
+flowchart TD
+  A[RFDC Tile Output (2560 MHz)] --> B[CDC FIFO or AXIS Clock Converter]
+  B --> C[matbi_dma_ip_top (AXI4-Stream Slave)]
+  C --> D[Stream CNN Core] --> E[DRAM 저장 via AXI-MM]
+```
+
+---
+
+## 📚 참고 문서
+
+- UG1390: ZCU216 User Guide (RFDC 구성)
+- PG153: RF Data Converter v2.5 Product Guide
+- PG085: AXI4-Stream Interconnect
+- PG080: AXI DMA v7.1
+
+---
+
+> 작성자: Messi  
+> 목적: RFSoC에서 RFDC ↔ PL 간 CDC 안정적 설계를 위한 실용 가이드
+
+
+
 <html>
 <body>
 <!--StartFragment--><html><head></head><body><h1>📘 Customized DMA IP for RFSoC Synchronization</h1>
