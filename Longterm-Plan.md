@@ -1,3 +1,91 @@
+# 🎯 OFDM Synchronizer 중심의 연구 전략 로드맵
+
+> 본 문서는 **OFDM Synchronizer**를 중심으로, 다양한 시스템 환경(THz, NTN, ISAC, MIMO 등)으로의 확장 전략을 기술합니다.  
+> 각 확장은 독립된 논문 주제로 활용 가능하며, 딥러닝 기반 동기화 모듈을 재사용 및 최적화하는 방향을 지향합니다.
+
+---
+
+## 🧭 1. 핵심 전략 개요
+
+- 통신 분야는 너무 넓기 때문에, 연구 효율성과 전문성을 위해 **"좁고 깊은" 전략이 유리**
+- OFDM Synchronization은 거의 모든 무선 프로토콜의 필수 모듈이며, 다양한 시스템에 동일한 알고리즘 구조를 이식할 수 있음
+- 따라서 OFDM Synchronizer를 전문화하고, 이후 이를 **THz, NTN, ISAC, MIMO 등** 환경으로 확장하는 전략이 이상적
+
+---
+
+## 🧱 2. 기반 모듈: OFDM Synchronizer (Baseline)
+
+| 항목 | 설명 |
+|------|------|
+| 이름 | CNN-based OFDM Synchronizer |
+| 입력 | Complex time-domain signal (I/Q) |
+| 출력 | 1) Timing offset (peak location)<br>2) CFO (optional)<br>3) Sync metric |
+| 학습 타깃 | Schmidl-Cox / Zadoff-Chu 기반 peak, GT timing tag |
+| Loss 구성 | Cross entropy or L2 loss for peak, angle loss for CFO 등 |
+
+📌 이 모듈은 다양한 환경에 대해 재사용 가능하도록 설계되어야 함.
+
+---
+
+## 🔁 3. 응용 확장 시나리오
+
+### ✅ 3.1 Synchronizer in THz
+
+| 항목 | 설명 |
+|------|------|
+| 문제점 | Beam misalignment, low SNR, Doppler spread |
+| 전략 | Beam misalignment-aware CNN 구조 (input: distorted signal) |
+| 논문 아이디어 | *CNN-based OFDM Synchronizer for Beam Misaligned mmWave Channels* |
+| 핵심 기술 | Peak position stabilization + noise suppression CNN pre-filter |
+
+---
+
+### ✅ 3.2 Synchronizer in NTN
+
+| 항목 | 설명 |
+|------|------|
+| 문제점 | 긴 delay spread, 큰 Doppler shift, high mobility |
+| 전략 | Doppler-aware sync CNN + RNN 구조 도입 |
+| 논문 아이디어 | *Learning-based Frame Detection under Doppler Spread in NTN Environments* |
+| 특이점 | Multipath / motion blur 보정 동시 수행 |
+
+---
+
+### ✅ 3.3 Synchronizer in ISAC
+
+| 항목 | 설명 |
+|------|------|
+| 문제점 | 통신 + 센싱 겸용 신호로 인해 mutual interference 존재 |
+| 전략 | Sync metric과 range/delay estimation을 joint 학습 |
+| 논문 아이디어 | *Joint Symbol and Delay Synchronization for ISAC Systems Using Dual-Head CNN* |
+| 구조 | Multi-task CNN: (1) 통신용 sync metric, (2) radar-style delay 추정 |
+
+---
+
+### ✅ 3.4 Synchronizer in RIS-Aided Systems
+
+| 항목 | 설명 |
+|------|------|
+| 문제점 | 다중 반사면 경로로 인한 비선형, delayed multipath |
+| 전략 | RIS 구조를 geometry-aware로 모델에 반영 (positional encoding 등) |
+| 논문 아이디어 | *RIS-Aware Synchronization Metric Estimation via Geometry-Augmented Deep Learning* |
+
+---
+
+## 🔗 4. Joint Synchronization and Channel Estimation (JSCE)
+
+### ✔️ 개요
+
+| 항목 | 설명 |
+|------|------|
+| 기존 구조 | Sync → CE 순차 처리로 정보 손실 발생 |
+| 개선 구조 | 하나의 CNN에서 Timing, CFO, Channel tap을 **동시 추정** |
+| 출력 구성 | 1) Timing offset<br>2) CFO<br>3) Channel tap vector (complex) |
+
+### ✔️ 모델 아키텍처 예시
+
+
+
 # **Edge AI solutions for 6G**
 
 2025
