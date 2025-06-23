@@ -1,3 +1,280 @@
+<html>
+<body># 📘 Customized DMA IP for RFSoC Synchronization
+
+이 문서는 ZCU216 RFSoC 보드 기반의 OFDM Synchronizer를 설계하기 위한 customized DMA IP 분석 및 시스템 통합 문서입니다. 주어진 IP는 AXI4-Stream과 DRAM 간 데이터 전송을 지원하며, 선택적으로 AXI Stream 경로에 연산 코어를 삽입할 수 있습니다.
+
+---
+
+## 🧱 Top-Level 모듈 구조
+
+### `matbi_dma_ip_top`
+
+* 시스템 Clock 및 Reset
+* AXI4 Master (m00\_axi) → DRAM 연산 지원
+* AXI4-Lite Slave → 제어용 레지스터
+* AXI4-Stream → CNN 입력/출력 연계 가능
+
+```text
+Top
+├── AXI4-Lite Slave Interface (Control)
+├── AXI4 Master Interface (DRAM Read/Write)
+├── AXI4-Stream Interface
+└── matbi_dma_wrapper
+     ├── RDMA FSM
+     ├── WDMA FSM
+     └── Optional Stream Adder or FIFO
+```
+
+---
+
+## 🔌 인터페이스 요약
+
+### AXI4 Master (`m00_axi_*`)
+
+* DRAM Read/Write를 위한 Full AXI-MM
+* Burst 지원, QoS, Region, ID/USER 설정 포함
+
+### AXI4-Lite Slave (`s_axi_control_*`)
+
+* Software에서 제어 가능한 레지스터
+* 예: `ap_start`, `ap_done`, `rdma_mem_ptr`, `wdma_transfer_byte`, `value_to_add`
+
+### AXI4-Stream
+
+* `in_r_*`: CNN 결과 등을 DRAM에 저장 (WDMA)
+* `out_r_*`: DRAM에서 CNN 입력으로 로딩 (RDMA)
+
+---
+
+## 📂 주요 레지스터
+
+| 레지스터명                | 비트폭 | 기능                    |
+| -------------------- | --- | --------------------- |
+| `ap_start`           | 1   | DMA 시작 트리거            |
+| `ap_done`            | 1   | 작업 완료 신호              |
+| `rdma_mem_ptr`       | 32  | DRAM Read 시작 주소       |
+| `rdma_transfer_byte` | 32  | Read 크기 설정 (Byte 단위)  |
+| `wdma_mem_ptr`       | 32  | DRAM Write 시작 주소      |
+| `wdma_transfer_byte` | 32  | Write 크기 설정 (Byte 단위) |
+| `axi00_ptr0`         | 32  | 사용자 지정 주소 포인터         |
+| `value_to_add`       | 32  | Stream 경로 내 Add 연산 상수 |
+
+---
+
+## 🔁 내부 흐름도
+
+```mermaid
+flowchart TD
+  A[AXI4-Lite Regs] -->|ap_start| B[DMA Wrapper]
+  B -->|RDMA| C1[AXI-MM Read from DRAM]
+  C1 -->|Data| D1[Sync FIFO or Adder Core]
+  D1 --> E1[out_r_*: AXI Stream]
+
+  B -->|WDMA| F1[in_r_*: AXI Stream]
+  F1 -->|Data| G1[AXI-MM Write to DRAM]
+```
+
+---
+
+## ⚙️ `#define BYPASS_RDMA_TO_WDMA_DATA`
+
+* **정의됨 (`ifdef`)**: RDMA → FIFO → WDMA
+* **정의되지 않음 (`else`)**: RDMA → Adder → FIFO → WDMA
+
+---
+
+## 🎯 사용 예제 시나리오
+
+| 시나리오            | RDMA | 가산기 | FIFO | WDMA |
+| --------------- | ---- | --- | ---- | ---- |
+| CNN 입력 로딩       | O    | X   | O    | X    |
+| CNN 출력 저장       | X    | X   | O    | O    |
+| Stream 처리 + 가산기 | O    | O   | O    | O    |
+
+---
+
+## 🧩 확장 포인트
+
+1. **Adder Core 커스터마이징**
+
+   * CNN Threshold 비교, Gain Scaling 등 연산 삽입 가능
+
+2. **Stream FIFO 버퍼 조정**
+
+   * FIFO depth 변경으로 latency 제어 가능
+
+3. **AXI4 Burst 튜닝**
+
+   * `awlen`, `arlen`, `awburst`, `arburst` 조정
+
+4. **AXI4 Stream 연동**
+
+   * RF Tile과 직접 Stream 연결 가능 (Xilinx RFDC 블록)
+
+---
+
+## 🧠 통합 예: RFSoC OFDM Synchronizer
+
+```mermaid
+graph TD
+  RFDC_ADC -->|AXI4-Stream| matbi_dma_ip_top
+  matbi_dma_ip_top -->|DRAM 저장| PS_DDR
+  PS_DDR -->|LD| matbi_dma_ip_top
+  matbi_dma_ip_top --> CNN
+  CNN --> matbi_dma_ip_top -->|DRAM 저장| PS_DDR
+```
+
+---
+
+## 📚 참고
+
+* [UG1390 ZCU216 RFSoC User Guide](https://docs.xilinx.com/)
+* [AXI4 Spec - ARM AMBA 4](https://developer.arm.com)
+* [Xilinx AXI DMA Guide](https://docs.xilinx.com/)
+
+---
+
+> 작성자: Messi
+> 목적: RFSoC 기반 CNN 동기화 구조 설계 및 실험 구현
+
+<!--StartFragment--><html><head></head><body><h1>📘 Customized DMA IP for RFSoC Synchronization</h1>
+<p>이 문서는 ZCU216 RFSoC 보드 기반의 OFDM Synchronizer를 설계하기 위한 customized DMA IP 분석 및 시스템 통합 문서입니다. 주어진 IP는 AXI4-Stream과 DRAM 간 데이터 전송을 지원하며, 선택적으로 AXI Stream 경로에 연산 코어를 삽입할 수 있습니다.</p>
+<hr>
+<h2>🧱 Top-Level 모듈 구조</h2>
+<h3><code inline="">matbi_dma_ip_top</code></h3>
+<ul>
+<li>
+<p>시스템 Clock 및 Reset</p>
+</li>
+<li>
+<p>AXI4 Master (m00_axi) → DRAM 연산 지원</p>
+</li>
+<li>
+<p>AXI4-Lite Slave → 제어용 레지스터</p>
+</li>
+<li>
+<p>AXI4-Stream → CNN 입력/출력 연계 가능</p>
+</li>
+</ul>
+<pre><code class="language-text">Top
+├── AXI4-Lite Slave Interface (Control)
+├── AXI4 Master Interface (DRAM Read/Write)
+├── AXI4-Stream Interface
+└── matbi_dma_wrapper
+     ├── RDMA FSM
+     ├── WDMA FSM
+     └── Optional Stream Adder or FIFO
+</code></pre>
+<hr>
+<h2>🔌 인터페이스 요약</h2>
+<h3>AXI4 Master (<code inline="">m00_axi_*</code>)</h3>
+<ul>
+<li>
+<p>DRAM Read/Write를 위한 Full AXI-MM</p>
+</li>
+<li>
+<p>Burst 지원, QoS, Region, ID/USER 설정 포함</p>
+</li>
+</ul>
+<h3>AXI4-Lite Slave (<code inline="">s_axi_control_*</code>)</h3>
+<ul>
+<li>
+<p>Software에서 제어 가능한 레지스터</p>
+</li>
+<li>
+<p>예: <code inline="">ap_start</code>, <code inline="">ap_done</code>, <code inline="">rdma_mem_ptr</code>, <code inline="">wdma_transfer_byte</code>, <code inline="">value_to_add</code></p>
+</li>
+</ul>
+<h3>AXI4-Stream</h3>
+<ul>
+<li>
+<p><code inline="">in_r_*</code>: CNN 결과 등을 DRAM에 저장 (WDMA)</p>
+</li>
+<li>
+<p><code inline="">out_r_*</code>: DRAM에서 CNN 입력으로 로딩 (RDMA)</p>
+</li>
+</ul>
+<hr>
+<h2>📂 주요 레지스터</h2>
+
+레지스터명 | 비트폭 | 기능
+-- | -- | --
+ap_start | 1 | DMA 시작 트리거
+ap_done | 1 | 작업 완료 신호
+rdma_mem_ptr | 32 | DRAM Read 시작 주소
+rdma_transfer_byte | 32 | Read 크기 설정 (Byte 단위)
+wdma_mem_ptr | 32 | DRAM Write 시작 주소
+wdma_transfer_byte | 32 | Write 크기 설정 (Byte 단위)
+axi00_ptr0 | 32 | 사용자 지정 주소 포인터
+value_to_add | 32 | Stream 경로 내 Add 연산 상수
+
+
+<hr>
+<h2>🧩 확장 포인트</h2>
+<ol>
+<li>
+<p><strong>Adder Core 커스터마이징</strong></p>
+<ul>
+<li>
+<p>CNN Threshold 비교, Gain Scaling 등 연산 삽입 가능</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Stream FIFO 버퍼 조정</strong></p>
+<ul>
+<li>
+<p>FIFO depth 변경으로 latency 제어 가능</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>AXI4 Burst 튜닝</strong></p>
+<ul>
+<li>
+<p><code inline="">awlen</code>, <code inline="">arlen</code>, <code inline="">awburst</code>, <code inline="">arburst</code> 조정</p>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>AXI4 Stream 연동</strong></p>
+<ul>
+<li>
+<p>RF Tile과 직접 Stream 연결 가능 (Xilinx RFDC 블록)</p>
+</li>
+</ul>
+</li>
+</ol>
+<hr>
+<h2>🧠 통합 예: RFSoC OFDM Synchronizer</h2>
+<pre><code class="language-mermaid">graph TD
+  RFDC_ADC --&gt;|AXI4-Stream| matbi_dma_ip_top
+  matbi_dma_ip_top --&gt;|DRAM 저장| PS_DDR
+  PS_DDR --&gt;|LD| matbi_dma_ip_top
+  matbi_dma_ip_top --&gt; CNN
+  CNN --&gt; matbi_dma_ip_top --&gt;|DRAM 저장| PS_DDR
+</code></pre>
+<hr>
+<h2>📚 참고</h2>
+<ul>
+<li>
+<p><a href="https://docs.xilinx.com/">UG1390 ZCU216 RFSoC User Guide</a></p>
+</li>
+<li>
+<p><a href="https://developer.arm.com/">AXI4 Spec - ARM AMBA 4</a></p>
+</li>
+<li>
+<p><a href="https://docs.xilinx.com/">Xilinx AXI DMA Guide</a></p>
+</li>
+</ul>
+<hr>
+<blockquote>
+<p>작성자: Messi<br>
+목적: RFSoC 기반 CNN 동기화 구조 설계 및 실험 구현</p>
+</blockquote></body></html><!--EndFragment-->
+</body>
+</html>
+
 
 # RFSoC Memory Copy IP 구조 분석 및 RF 통신 동기화 응용 설계
 
@@ -952,3 +1229,140 @@ ZCU216 보드의 **RF-ADC를 활성화하고, DDC를 통해 복소수 baseband �
 - [ ] PL Clock 및 SYSREF 동기화
 
 
+# 📘 Customized DMA IP for RFSoC Synchronization
+
+이 문서는 ZCU216 RFSoC 보드 기반의 OFDM Synchronizer를 설계하기 위한 customized DMA IP 분석 및 시스템 통합 문서입니다. 주어진 IP는 AXI4-Stream과 DRAM 간 데이터 전송을 지원하며, 선택적으로 AXI Stream 경로에 연산 코어를 삽입할 수 있습니다.
+
+---
+
+## 🧱 Top-Level 모듈 구조
+
+### `matbi_dma_ip_top`
+
+* 시스템 Clock 및 Reset
+* AXI4 Master (m00\_axi) → DRAM 연산 지원
+* AXI4-Lite Slave → 제어용 레지스터
+* AXI4-Stream → CNN 입력/출력 연계 가능
+
+```text
+Top
+├── AXI4-Lite Slave Interface (Control)
+├── AXI4 Master Interface (DRAM Read/Write)
+├── AXI4-Stream Interface
+└── matbi_dma_wrapper
+     ├── RDMA FSM
+     ├── WDMA FSM
+     └── Optional Stream Adder or FIFO
+```
+
+---
+
+## 🔌 인터페이스 요약
+
+### AXI4 Master (`m00_axi_*`)
+
+* DRAM Read/Write를 위한 Full AXI-MM
+* Burst 지원, QoS, Region, ID/USER 설정 포함
+
+### AXI4-Lite Slave (`s_axi_control_*`)
+
+* Software에서 제어 가능한 레지스터
+* 예: `ap_start`, `ap_done`, `rdma_mem_ptr`, `wdma_transfer_byte`, `value_to_add`
+
+### AXI4-Stream
+
+* `in_r_*`: CNN 결과 등을 DRAM에 저장 (WDMA)
+* `out_r_*`: DRAM에서 CNN 입력으로 로딩 (RDMA)
+
+---
+
+## 📂 주요 레지스터
+
+| 레지스터명                | 비트폭 | 기능                    |
+| -------------------- | --- | --------------------- |
+| `ap_start`           | 1   | DMA 시작 트리거            |
+| `ap_done`            | 1   | 작업 완료 신호              |
+| `rdma_mem_ptr`       | 32  | DRAM Read 시작 주소       |
+| `rdma_transfer_byte` | 32  | Read 크기 설정 (Byte 단위)  |
+| `wdma_mem_ptr`       | 32  | DRAM Write 시작 주소      |
+| `wdma_transfer_byte` | 32  | Write 크기 설정 (Byte 단위) |
+| `axi00_ptr0`         | 32  | 사용자 지정 주소 포인터         |
+| `value_to_add`       | 32  | Stream 경로 내 Add 연산 상수 |
+
+---
+
+## 🔁 내부 흐름도
+
+```mermaid
+flowchart TD
+  A[AXI4-Lite Regs] -->|ap_start| B[DMA Wrapper]
+  B -->|RDMA| C1[AXI-MM Read from DRAM]
+  C1 -->|Data| D1[Sync FIFO or Adder Core]
+  D1 --> E1[out_r_*: AXI Stream]
+
+  B -->|WDMA| F1[in_r_*: AXI Stream]
+  F1 -->|Data| G1[AXI-MM Write to DRAM]
+```
+
+---
+
+## ⚙️ `#define BYPASS_RDMA_TO_WDMA_DATA`
+
+* **정의됨 (`ifdef`)**: RDMA → FIFO → WDMA
+* **정의되지 않음 (`else`)**: RDMA → Adder → FIFO → WDMA
+
+---
+
+## 🎯 사용 예제 시나리오
+
+| 시나리오            | RDMA | 가산기 | FIFO | WDMA |
+| --------------- | ---- | --- | ---- | ---- |
+| CNN 입력 로딩       | O    | X   | O    | X    |
+| CNN 출력 저장       | X    | X   | O    | O    |
+| Stream 처리 + 가산기 | O    | O   | O    | O    |
+
+---
+
+## 🧩 확장 포인트
+
+1. **Adder Core 커스터마이징**
+
+   * CNN Threshold 비교, Gain Scaling 등 연산 삽입 가능
+
+2. **Stream FIFO 버퍼 조정**
+
+   * FIFO depth 변경으로 latency 제어 가능
+
+3. **AXI4 Burst 튜닝**
+
+   * `awlen`, `arlen`, `awburst`, `arburst` 조정
+
+4. **AXI4 Stream 연동**
+
+   * RF Tile과 직접 Stream 연결 가능 (Xilinx RFDC 블록)
+
+---
+
+## 🧠 통합 예: RFSoC OFDM Synchronizer
+
+```mermaid
+graph TD
+  RFDC_ADC -->|AXI4-Stream| matbi_dma_ip_top
+  matbi_dma_ip_top -->|DRAM 저장| PS_DDR
+  PS_DDR -->|LD| matbi_dma_ip_top
+  matbi_dma_ip_top --> CNN
+  CNN --> matbi_dma_ip_top -->|DRAM 저장| PS_DDR
+```
+
+---
+
+## 📚 참고
+
+* [[UG1390 ZCU216 RFSoC User Guide](https://docs.xilinx.com/)](https://docs.xilinx.com/)
+* [[AXI4 Spec - ARM AMBA 4](https://developer.arm.com/)](https://developer.arm.com)
+* [[Xilinx AXI DMA Guide](https://docs.xilinx.com/)](https://docs.xilinx.com/)
+
+---
+
+> 작성자: Messi
+> 목적: RFSoC 기반 CNN 동기화 구조 설계 및 실험 구현
