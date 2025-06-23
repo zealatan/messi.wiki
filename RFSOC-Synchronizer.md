@@ -62,9 +62,10 @@ AXI4-Stream Slave (PL domain)
 
 ```mermaid
 flowchart TD
-  A[RFDC Tile Output (2560 MHz)] --> B[CDC FIFO or AXIS Clock Converter]
-  B --> C[matbi_dma_ip_top (AXI4-Stream Slave)]
-  C --> D[Stream CNN Core] --> E[DRAM 저장 via AXI-MM]
+  A[RFDC Tile Output - 2560 MHz] --> B[CDC FIFO or AXIS Clock Converter]
+  B --> C[matbi_dma_ip_top - AXI4-Stream Slave]
+  C --> D[Stream CNN Core]
+  D --> E[DRAM Write - AXI-MM]
 ```
 
 ---
@@ -80,7 +81,6 @@ flowchart TD
 
 > 작성자: Messi  
 > 목적: RFSoC에서 RFDC ↔ PL 간 CDC 안정적 설계를 위한 실용 가이드
-
 
 
 <html>
