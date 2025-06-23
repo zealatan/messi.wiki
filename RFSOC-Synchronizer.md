@@ -1,3 +1,52 @@
+# RFSoC Synchronization System Integration Blueprint
+
+## 1. 개요
+
+본 문서는 RFSoC ZCU216 보드에서 OFDM 동기화 시스템을 구성하기 위한 통합 설계 방안이다.  
+핵심은 커스텀 Memory Copy IP (AXI4-Stream/Lite, RDMA/WDMA 지원)를 활용하여,  
+CNN 기반 또는 Classical 방식의 동기화 블록과 RF Tile/DRAM을 효율적으로 연동하는 것이다.
+
+---
+
+## 2. System 구성요소
+
+| 구성요소 | 설명 |
+|----------|------|
+| **RFDC Tile (ADC/DAC)** | 2.048 GSPS 샘플링, Mixer → BB, DDC 활성화, AXI4-Stream 출력 |
+| **FFT / Synchronizer** | CNN 또는 Schmidl-Cox / ZC 기반 블록 |
+| **Memory Copy IP** | RDMA/WDMA 지원, AXI4-Stream/Lite 인터페이스 |
+| **External DRAM** | Sample 저장, PS ↔ PL 데이터 공유 |
+| **PS (ARM Core)** | IP 제어, address/length 설정, 결과 수집 및 로깅 |
+
+---
+
+## 3. 데이터 흐름 시나리오
+
+### 3.1 수신 동기화 파이프라인 (Write DMA)
+```text
+RFDC Tile → FFT → CNN or Classical Sync → Memory Copy IP (WDMA) → DRAM
+DRAM → Memory Copy IP (RDMA) → Sync 블록 → 타이밍 계산
+
+단계 | 동작
+-- | --
+1 | AXI-Lite 통해 전송 길이, 시작 주소 설정
+2 | start bit write로 DMA 트리거
+3 | done flag polling or interrupt
+4 | DRAM 데이터 확인 or host 전송
+
+다음 단계 제안
+ Memory Copy IP의 레지스터 맵 문서화
+AXI4-Stream 연결 signal list 정의 (tvalid  treadytlast</code>)</p>
+</li>
+<li data-start="2286" data-end="2332" class="task-list-item">
+<p data-start="2292" data-end="2332"><input disabled="" type="checkbox"> CNN Sync Block 연동 설계 시작 (HLS or Verilog)</p>
+</li>
+<li data-start="2333" data-end="2372" class="task-list-item">
+<p data-start="2339" data-end="2372"><input disabled="" type="checkbox"> PS 제어 코드 샘플 (AXI-Lite + DRAM 초기화)</p>
+</li>
+<li data-start="2373" data-end="2419" class="task-list-item">
+Beam misalignment channel 포함한 실험 flow 구성</p></li></ul><!--EndFragment-->
+
 
 ---
 
