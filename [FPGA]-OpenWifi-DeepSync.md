@@ -23,7 +23,7 @@ This verifies:
 
 ```mermaid
 flowchart TD
-  A[PS → AXI4-Lite Register: ap_start] --> B[RDMA: Read from DDR]
+  A[PS -> AXI4-Lite Register: ap_start] --> B[RDMA: Read from DDR]
   B --> C[AXI4-Stream: out_r_*]
   C --> D[FIFO (Bypass Mode)]
   D --> E[AXI4-Stream: in_r_*]
