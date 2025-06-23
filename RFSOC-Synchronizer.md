@@ -1,4 +1,100 @@
 
+# RFSoC Memory Copy IP 구조 분석 및 RF 통신 동기화 응용 설계
+
+## 🔧 1. 모듈 구조 요약
+
+이 모듈은 Zynq/Versal 기반 시스템에서 `AXI4 Master`, `AXI4-Lite Slave`, `AXI-Stream`, 그리고 `FIFO` 기반의 **DMA-Free Memory Transfer IP**입니다.
+
+### 주요 특징
+| 기능 | 설명 |
+|------|------|
+| AXI4 Master (M00_AXI) | DRAM과의 WDMA/RDMA 전송 |
+| AXI4-Lite Slave | Host에서 제어 레지스터 접근 |
+| AXI4-Stream | 입력/출력 스트리밍 인터페이스 |
+| FIFO 기반 처리 | BYPASS 또는 AXIS ADDER 경로 선택 가능 |
+| RTL 구조 | matbi_dma_wrapper, matbi_sync_fifo, matbi_axis_adder |
+
+---
+
+## 📦 2. 블록 다이어그램
+
+```text
+[AXI-Stream In] → [FIFO] or [AXIS ADDER] → [FIFO] → [AXI-MM WDMA]
+                                  ↑
+                    [AXI-MM RDMA] ← DRAM
+```
+
+---
+
+## 🔁 3. 제어 레지스터
+
+| 레지스터 | 설명 |
+|----------|------|
+| `ap_start` | 전송 시작 트리거 |
+| `rdma_mem_ptr`, `rdma_transfer_byte` | Read 시작 주소 및 길이 |
+| `wdma_mem_ptr`, `wdma_transfer_byte` | Write 시작 주소 및 길이 |
+| `axi00_ptr0`, `value_to_add` | Adder 혹은 주소 매핑 목적 |
+| `ap_done`, `ap_idle`, `ap_ready` | 상태 플래그 |
+
+---
+
+## 📋 4. 동작 흐름 예시
+
+### Step 1. Host → DMA 제어
+```c
+// AXI4-Lite 레지스터 접근
+wr(S_AXI_BASE + 0x10, rdma_mem_ptr);
+wr(S_AXI_BASE + 0x14, rdma_transfer_byte);
+wr(S_AXI_BASE + 0x18, wdma_mem_ptr);
+wr(S_AXI_BASE + 0x1C, wdma_transfer_byte);
+wr(S_AXI_BASE + 0x00, 1);  // ap_start
+```
+
+### Step 2. FPGA 내부 동작
+- Stream 입력이 FIFO를 통해 버퍼링
+- `matbi_axis_adder` 경유 시 `value_to_add` 적용 가능
+- AXI-MM을 통해 DRAM으로 Write 또는 DRAM에서 Read
+
+---
+
+## 📡 5. RFSoC + CNN Synchronizer 구조 통합 구상
+
+```text
+[ RF-ADC ] → [ FFT or Raw Time ] → [ CNN Inference (custom IP) ]
+                                             ↓
+                                   [ Memory Copy IP ]
+                                             ↓
+                                          [ DRAM ]
+```
+
+- CNN 블록과 연결할 경우 AXI-Stream으로 직접 연결
+- DRAM ↔ PL 사이 데이터 교환은 본 IP로 수행
+- `AXI-Lite` 레지스터로 CNN 입력/출력 주소 자동 설정
+
+---
+
+## 🧠 6. 확장 전략
+
+- CNN 처리 이후 **inference 결과를 바로 DRAM 저장**
+- CNN 전후로 Memory Copy IP를 **pre/post processing**용으로 사용
+- RF Tile (DDC 출력)와 AXI-Stream 직접 연결 후 실시간 처리 가능
+- `BYPASS_RDMA_TO_WDMA_DATA`를 정의하면 FIFO 직접 경로 사용
+
+---
+
+## 📘 참고 사항
+
+- `C_M00_AXI_DATA_WIDTH`, `FIFO_DEPTH`, `C_ADDER_BIT_WIDTH`는 Vivado에서 재정의 가능
+- `matbi_sync_fifo` 와 `matbi_axis_adder`는 모두 parameterized module
+- ZCU216에서 `HP 포트` 또는 `PL-DDR` 인터페이스로 AXI MM 연결 권장
+
+---
+
+
+
+
+
+
 # RFSoC OFDM Synchronizer System Integration Blueprint
 
 본 문서는 RFSoC ZCU216 플랫폼에서 CNN 기반 또는 Classical 방식의 OFDM 동기화 구조를 구현하기 위한 통합 설계 방안입니다. 핵심은 사용자 정의 Memory Copy IP를 활용하여 AXI-Stream 데이터 흐름을 메모리와 연결하는 것입니다.
