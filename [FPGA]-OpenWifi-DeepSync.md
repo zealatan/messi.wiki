@@ -1,4 +1,76 @@
 
+# ✅ Step 1: DMA IP Minimal Round-Trip Verification (DDR → Stream → DDR)
+
+This guide walks through the most important first step in verifying your custom DMA IP: end-to-end loopback from DDR to AXI-Stream and back.
+
+---
+
+## 🎯 Goal
+
+Establish a working loop:
+**DDR → RDMA → AXI-Stream → FIFO → AXI-Stream → WDMA → DDR**
+
+This verifies:
+- RDMA + WDMA FSM operation
+- AXI-Stream correctness
+- FIFO data flow
+- DDR access
+- AXI4-Lite register control
+
+---
+
+## 🧩 Target Architecture
+
+```mermaid
+flowchart TD
+  A[PS → AXI4-Lite Register: ap_start] --> B[RDMA: Read from DDR]
+  B --> C[AXI4-Stream: out_r_*]
+  C --> D[FIFO (Bypass Mode)]
+  D --> E[AXI4-Stream: in_r_*]
+  E --> F[WDMA: Write to DDR]
+  F --> G[PS: Read Back & Verify Pattern]
+```
+
+---
+
+## 🧪 Step-by-Step
+
+| Step | Description |
+|------|-------------|
+| 1 | Integrate `matbi_dma_ip_top` into Vivado project |
+| 2 | Map control registers: `ap_start`, `rdma_ptr`, `wdma_ptr`, `transfer_byte` |
+| 3 | Initialize DDR buffer with pattern from PS or testbench |
+| 4 | Use ILA to monitor `out_r_din`, `in_r_dout`, FSM |
+| 5 | Trigger DMA via AXI4-Lite register write |
+| 6 | Wait for `ap_done`, then read back DDR content |
+| 7 | Check data match (0x55, 0xAA pattern recommended) |
+
+---
+
+## ⚙️ Configuration
+
+- Define: `#define BYPASS_RDMA_TO_WDMA_DATA`
+- Transfer size: start with 64 ~ 256 bytes
+- Clock: AXI4-Stream and AXI-MM should share `ap_clk`
+
+---
+
+## ✅ Success Criteria
+
+- No FIFO overflow/underflow
+- `ap_done` correctly asserted
+- DDR output matches input pattern
+
+---
+
+## 🔄 Next Step
+
+After verification:
+- Insert CNN, FFT, or custom processing between RDMA & WDMA
+- Connect RFDC → Stream path → DDR
+
+
+
 # 🚀 OFDM Transceiver 확장 가이드 (ZCU216 + Custom DMA IP 기반)
 
 이 문서는 RF Tile ↔ Custom Memory Copy IP ↔ DDR 구조를 기반으로 OFDM Transceiver로 확장하는 방법을 설명합니다. 현재 구조는 CNN inference를 위한 DMA IP지만, AXI-Stream 기반이므로 OFDM 통신 시스템 전체로 확장 가능합니다.
