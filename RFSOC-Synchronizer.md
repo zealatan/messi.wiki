@@ -15,12 +15,11 @@
 
 ```mermaid
 flowchart TD
-  A[PS → AXI4-Lite Register Write (Control Start)]
-  A --> B[DMA IP Start]
+  A[PS AXI4-Lite Control Start] --> B[DMA IP Start]
   B --> C[Pattern Generator or BRAM]
-  C --> D[Write to DDR via AXI4]
+  C --> D[Write to DDR AXI4]
   D --> E[Read Back from DDR]
-  E --> F[PS SW Verify Read Data]
+  E --> F[PS Software Verify]
 ```
 
 ---
