@@ -4,14 +4,87 @@
 ## ✅ 단계별 구현 절차
 
 ### 1단계: RF Tile 설정
+# 🧩 Step 1: RF Tile 설정 (ZCU216 + Vivado RFDC Wizard)
 
-- Vivado의 **RFDC Wizard** 사용:
-  - 샘플링 속도: 2.048 GSPS
-  - Mixer: IF → BB
-  - DDC 활성화
-  - 출력 인터페이스: AXI4-Stream
+## 🎯 목적
 
-> 참고 문서: `UG1390 - ZCU216 사용자 가이드`
+ZCU216 보드의 **RF-ADC Tile**을 설정하여, mmWave/OFDM 수신에 적합한 **baseband complex stream**을 생성합니다.
+
+- **Sampling rate**: 2.048 GSPS  
+- **Mixer**: IF → BB 변환  
+- **DDC**: Decimation을 통해 baseband 처리 적합한 속도  
+- **Interface**: AXI4-Stream으로 PL 영역으로 전달
+
+---
+
+## ⚙️ 설정 요약
+
+| 항목 | 설정값 |
+|------|--------|
+| Platform | ZCU216 (RFSoC Gen3) |
+| Tool | Vivado + RFSoC RFDC Wizard |
+| ADC Tile | Tile 0, Block 0 (예시) |
+| Sampling Rate | 2048 MSPS (2.048 GSPS) |
+| Mixer | Downconvert (e.g., -1000 MHz for IF to BB) |
+| DDC | Enabled, Decimation = 4 (→ 512 MSPS) |
+| Output | AXI4-Stream (16-bit I/Q) |
+
+---
+
+## 🛠️ RFDC Wizard 설정 절차
+
+### ① Block Design에 RFDC IP 추가
+
+1. Vivado → Block Design
+2. `RFSoC RF Data Converter (rfdc)` IP 추가
+3. IP 선택 후 “Customize IP” 클릭
+
+---
+
+### ② ADC Tile 설정
+
+- `Enable ADC`: Yes  
+- `Tile`: 0, `Block`: 0  
+- `Sampling Rate`: `2048 MSPS`  
+- `Mixer Type`: Coarse Mixer  
+- `Mixer Mode`: `Downconvert`  
+- `Mixer Frequency`: `-1000 MHz` (IF → BB 변환 예시)
+
+---
+
+### ③ DDC 설정
+
+- `Enable DDC`: Yes  
+- `Decimation Factor`: `4`  
+- `Output Width`: 16 bits per I/Q  
+- `Complex Output`: Enabled
+
+---
+
+### ④ AXI4-Stream Interface
+
+- `Enable AXI4-Stream Interface`: Yes  
+- `TREADY`: Enabled (Backpressure 대응)
+- `Number of Output Channels`: 1  
+- 출력 포트 예시:  
+  - `m00_axis_tdata`  
+  - `m00_axis_tvalid`  
+  - `m00_axis_tready`  
+  - `m00_axis_tlast` (선택)
+
+---
+
+### ⑤ Clocking
+
+- `Clocking Mode`: `Tile PLL`  
+- `SYSREF`: Internal / External (설정에 따라 다름)
+- `AXI4-Stream Clock`: PL 영역에서 `250 MHz` 등으로 설정 필요 (시스템 전반 clock domain에 맞추기)
+
+---
+
+## 🧪 예시 시나리오
+
+
 
 ---
 
