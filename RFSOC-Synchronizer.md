@@ -19,7 +19,7 @@
 ```mermaid
 flowchart TD
   A[RF Tile ADC Channel] -->|s_axis| B[CDC FIFO or Clock Converter]
-  B --> C[User IP (CNN or DMA Wrapper)]
+  B --> C[User IP CNN or DMA Wrapper]
   C -->|m_axis| D[RF Tile DAC Channel]
 ```
 
