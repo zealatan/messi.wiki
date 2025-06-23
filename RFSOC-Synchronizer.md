@@ -36,16 +36,14 @@ DRAM → Memory Copy IP (RDMA) → Sync 블록 → 타이밍 계산
 
 다음 단계 제안
  Memory Copy IP의 레지스터 맵 문서화
-AXI4-Stream 연결 signal list 정의 (tvalid  treadytlast</code>)</p>
-</li>
-<li data-start="2286" data-end="2332" class="task-list-item">
-<p data-start="2292" data-end="2332"><input disabled="" type="checkbox"> CNN Sync Block 연동 설계 시작 (HLS or Verilog)</p>
-</li>
-<li data-start="2333" data-end="2372" class="task-list-item">
-<p data-start="2339" data-end="2372"><input disabled="" type="checkbox"> PS 제어 코드 샘플 (AXI-Lite + DRAM 초기화)</p>
-</li>
-<li data-start="2373" data-end="2419" class="task-list-item">
-Beam misalignment channel 포함한 실험 flow 구성</p></li></ul><!--EndFragment-->
+AXI4-Stream 연결 signal list 정의 (tvalid  tready  tlast)
+CNN Sync Block 연동 설계 시작 (HLS or Verilog)
+
+task-list-item
+PS 제어 코드 샘플 (AXI-Lite + DRAM 초기화)
+
+task-list-item
+Beam misalignment channel 포함한 실험 flow 구성
 
 
 ---
