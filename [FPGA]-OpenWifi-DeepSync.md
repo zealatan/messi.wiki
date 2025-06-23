@@ -1,3 +1,13 @@
+High performance access to DRAM
+1. data bit width (bus width)
+2. Pipeline
+    1. Multiple outstanding address
+    2. burst length
+3. access pattern
+    1. random access vs incremental access
+
+Ideal BW = (bytes/cycle)* Frequency
+  8bytes * 100MHz = 800 Mbytes/s
 
 # RFSoC DMA 기반 OFDM Transceiver Skeleton 분석
 
