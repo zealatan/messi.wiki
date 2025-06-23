@@ -1,4 +1,92 @@
 
+# 📘 RF Tile ↔ Memory Copy IP 연결 가이드 (ZCU216 기준)
+
+이 문서는 ZCU216 RFSoC 보드에서 Verilog 기반 Memory Copy IP를 RF Tile과 연결하는 방법을 설명합니다. 핵심 구성은 RF Tile → CDC FIFO → Memory Copy IP → DRAM, 그리고 역방향으로도 지원됩니다.
+
+---
+
+## 🧱 1. RF Tile 설정 (Vivado IP Integrator)
+
+### RFDC IP 설정
+- **Sampling rate**: 2.048 GSPS 또는 원하는 속도
+- **Mixer 설정**: RF → BB 변환 (Digital Down Conversion)
+- **Output Interface**: AXI4-Stream (Slave)
+- **Tiles/Channels 활성화**: 필요한 ADC/DAC 개수 선택
+
+---
+
+## 🔌 2. CDC 설계 (Clock Domain Crossing)
+
+RFDC 클럭과 PL의 `ap_clk`가 다르므로 AXI-Stream CDC 필요
+
+| 방법             | 설명                                              |
+|------------------|---------------------------------------------------|
+| AXIS Clock Converter | Xilinx 제공 IP, 자동 CDC                      |
+| Custom FIFO (`matbi_sync_fifo`) | 직접 설계한 FIFO 활용 가능, `wr_rst_busy` 등 확인 필요 |
+
+---
+
+## 🔄 3. Memory Copy IP 포트 연결
+
+### 주요 포트 요약
+- **입력**: `in_r_dout`, `in_r_empty_n`, `in_r_read`
+- **출력**: `out_r_din`, `out_r_write`, `out_r_full_n`
+
+### 연결 흐름
+```text
+RFDC ADC → CDC FIFO → in_r_* of IP
+out_r_* of IP → CNN IP or DAC
+```
+
+---
+
+## ⚙️ 4. PS 제어를 위한 AXI-Lite 설정
+
+AXI-Lite 인터페이스를 통해 다음과 같은 파라미터 제어 가능:
+
+| 레지스터           | 기능 |
+|--------------------|------|
+| `rdma_mem_ptr`     | Read 시작 주소 |
+| `rdma_transfer_byte` | Read 크기 |
+| `wdma_mem_ptr`     | Write 시작 주소 |
+| `wdma_transfer_byte` | Write 크기 |
+| `ap_start`         | IP 시작 트리거 |
+
+#### Vitis 제어 코드 예시
+```c
+Xil_Out32(BASE_ADDR + 0x10, 0x80000000); // Read 주소
+Xil_Out32(BASE_ADDR + 0x14, 4096);       // Read 크기
+Xil_Out32(BASE_ADDR + 0x00, 1);          // 시작
+```
+
+---
+
+## 🧪 5. 루프백 및 CNN 삽입 구조
+
+- RFDC ADC → FIFO → IP → DRAM
+- DRAM → IP → CNN → DAC
+
+---
+
+## 📈 시스템 연결 구조
+
+```mermaid
+flowchart TD
+  A[RFDC Tile ADC s_axis] --> B[CDC FIFO]
+  B --> C[DMA Wrapper in_r_*]
+  C --> D[DDR Write via AXI4]
+  D --> E[DDR Read]
+  E --> F[DMA Wrapper out_r_*]
+  F --> G[CNN or Processing IP]
+  G --> H[DDR Write]
+  H --> I[RFDC Tile DAC m_axis]
+```
+
+---
+
+> 작성자: Messi  
+> 용도: ZCU216 RFSoC 기반 Neural Synchronizer 및 Data Path 구성
+
 # 🔌 RF Tile ↔ DMA IP 직접 연결 구조 설계 (ZCU216 기준)
 
 이 문서는 ZCU216 RFSoC의 RF Tile (ADC/DAC)을 Custom DMA IP와 직접 AXI4-Stream으로 연결하는 구조를 설명합니다. 중간에 PS나 PL의 다른 블록 없이 RF 데이터 스트림을 CNN/OFDM IP에 바로 연결하기 위한 설계입니다.
