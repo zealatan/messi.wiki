@@ -23,12 +23,12 @@ This verifies:
 
 ```mermaid
 flowchart TD
-  A[PS to AXI4-Lite Register (ap_start)] --> B[RDMA: Read from DDR]
+  A[PS - AXI4-Lite: ap_start] --> B[RDMA - Read from DDR]
   B --> C[AXI4-Stream: out_r_*]
-  C --> D[Bypass FIFO]
+  C --> D[FIFO - Bypass Mode]
   D --> E[AXI4-Stream: in_r_*]
-  E --> F[WDMA: Write to DDR]
-  F --> G[PS: Verify Read Back Pattern]
+  E --> F[WDMA - Write to DDR]
+  F --> G[PS - Read & Verify]
 ```
 
 ---
