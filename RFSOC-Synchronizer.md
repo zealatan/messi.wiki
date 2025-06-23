@@ -1,3 +1,93 @@
+
+# ✅ DDR 입출력 정합성 테스트 (DDR I/O Consistency Test)
+
+이 문서는 RFSoC 기반 시스템에서 AXI4 Master 인터페이스를 통한 DRAM Write/Read 정합성을 검증하는 실험 절차를 설명합니다.
+
+## 🎯 테스트 목적
+
+- DDR로 Write한 데이터가 정확히 Read되는지 확인
+- RDMA (Read DMA), WDMA (Write DMA) 경로의 정합성 확인
+- CNN 삽입 전 DMA IP 및 DRAM 통신 루틴 점검
+
+---
+
+## 🧪 테스트 시나리오
+
+```mermaid
+flowchart TD
+  A[PS → AXI4-Lite Register Write (Control Start)]
+  A --> B[DMA IP Start]
+  B --> C[Pattern Generator or BRAM]
+  C --> D[Write to DDR via AXI4]
+  D --> E[Read Back from DDR]
+  E --> F[PS SW Verify Read Data]
+```
+
+---
+
+## 🛠️ 테스트 구성
+
+| 항목 | 설명 |
+|------|------|
+| Write Source | 내부 Pattern Generator, BRAM, 또는 PS에서 직접 |
+| DDR 주소 | `wdma_mem_ptr`, `rdma_mem_ptr` 동일하게 설정 |
+| 데이터 길이 | `rdma_transfer_byte` = `wdma_transfer_byte` |
+| 비교 방식 | PS에서 두 영역의 메모리 비교 (`memcmp` 또는 직접 확인) |
+
+---
+
+## 🔧 설정 예시 (AXI4-Lite Register)
+
+| 레지스터 | 값 |
+|----------|----|
+| `wdma_mem_ptr` | 0x8000_0000 |
+| `rdma_mem_ptr` | 0x8000_0000 |
+| `wdma_transfer_byte` | 1024 |
+| `rdma_transfer_byte` | 1024 |
+| `ap_start` | 1 |
+
+---
+
+## 🔍 PS 측 검증 코드 예 (C or Python via mmap)
+
+```c
+// Pseudo-C Code
+uint32_t* ddr_base = mmap(DDR_ADDR);
+uint32_t pass = 1;
+for (int i = 0; i < 256; i++) {
+  if (ddr_base[i] != expected_data[i]) {
+    printf("Mismatch at %d: got %08x, expected %08x\n", i, ddr_base[i], expected_data[i]);
+    pass = 0;
+  }
+}
+if (pass) printf("DDR Read/Write Match OK!\n");
+```
+
+---
+
+## ✅ 체크리스트
+
+- [ ] FIFO underflow / overflow 없음
+- [ ] `ap_done` 신호 수신됨
+- [ ] Read/Write address 충돌 없음
+- [ ] PS에서 `memcmp` 또는 직접 값 비교 OK
+- [ ] ILA 상에서 AXI burst 정상 동작 확인
+
+---
+
+## 📎 참고
+
+- [PG080] AXI DMA Product Guide  
+- [UG1390] ZCU216 User Guide  
+- [Xilinx AXI Verification IP] DDR 테스트용 AXI-MM simulation 가능
+
+---
+
+> 작성자: Messi  
+> 목적: RFSoC CNN IP 통합 전 데이터 경로 점검
+
+
+
 # 🔌 ZCU216 RF Tile ↔ Custom IP 직접 연결 예시
 
 이 문서는 Xilinx ZCU216 보드에서 RFSoC RF Tile (ADC/DAC)을 AXI4-Stream 기반 사용자 정의 IP에 직접 연결하는 방법을 설명합니다.
