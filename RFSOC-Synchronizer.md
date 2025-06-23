@@ -1,3 +1,84 @@
+RF-ADC (I/Q)
+   ↓
+Mixer + DDC
+   ↓
+AXI4-Stream (16-bit complex)
+   ↓
+[PL] Synchronizer 블록 (Autocorr or ZC 기반)
+   ↓
+AXI DMA (S2MM)
+   ↓
+DDR Memory
+   ↓
+[PS] Python 또는 C로 metric 읽기 및 분석
+
+✅ 단계별 구현 절차
+1단계. RF Tile 설정
+Vivado의 RFDC Wizard로 다음을 설정:
+
+샘플링 속도: 예) 2.048 GSPS
+
+Mixer 주파수 설정 (IF → BB 다운컨버팅)
+
+DDC(디지털 다운 컨버터) 사용 설정
+
+출력 인터페이스를 AXI4-Stream으로 설정
+
+2단계. 스트림 경로 구성
+RF Tile → Synchronizer RTL 블록 → AXI DMA
+
+입력 스트림은 복소수 I/Q 형식 (예: 16-bit I, 16-bit Q)
+
+동기화 블록은 stream 단위로 metric 출력
+
+출력 결과는 DMA를 통해 PS-accessible memory에 저장
+
+3단계. AXI DMA 설정
+Vivado에서 AXI DMA를 S2MM(Simple Mode)로 구성
+
+PL → PS 방향으로 metric을 전송
+
+메모리 주소는 PS에서 할당 (baremetal C 또는 mmap 방식으로 접근)
+
+4단계. RTL 동기화 블록 구현
+▪ 방식 A: Schmidl-Cox (Auto-correlation 기반)
+verilog
+복사
+편집
+// Auto-correlation: x[n]*conj(x[n+N]) 누산
+// 입력 버퍼에 delay line + 복소 곱 + accumulation
+window size N (FFT 길이) 기준으로 correlation 계산
+
+출력은 실수 metric 또는 복소수 magnitude
+
+▪ 방식 B: Zadoff-Chu (Cross-correlation 기반)
+ZC 시퀀스를 IFFT하여 ROM에 저장
+
+입력 스트림과 복소수 상관
+
+peak 위치가 프레임 시작, 위상 변화로 CFO 추정 가능
+
+5단계. PS에서 메트릭 확인
+DMA 버퍼에 저장된 메트릭을 PS에서 읽기
+
+Python 예시 (mmap 또는 파일 기반):
+
+python
+import numpy as np
+metric = np.fromfile("/dev/mem_buffer", dtype=np.float32)
+peak_idx = np.argmax(metric)
+peak_idx를 기준으로 동기화 위치 판단
+
+6단계. 기능 확장 방향
+
+기능 | 설명
+-- | --
+CFO 보정 | correlation peak의 위상 차이로 offset 추정
+Adaptive Threshold | 잡음 플로어 기반으로 동적 threshold 적용
+CNN 기반 동기화 | 학습된 PyTorch 모델을 HLS 또는 RFNoC로 이식
+FFT 정렬 | peak 기준으로 FFT 윈도우 정렬 (e.g., CP 제거 위치 결정)
+
+
 # RFSoC ZCU216에서 OFDM Synchronization 구현 가이드
 
 ## 📌 개요
