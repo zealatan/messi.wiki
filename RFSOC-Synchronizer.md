@@ -1,3 +1,82 @@
+# 🔌 ZCU216 RF Tile ↔ Custom IP 직접 연결 예시
+
+이 문서는 Xilinx ZCU216 보드에서 RFSoC RF Tile (ADC/DAC)을 AXI4-Stream 기반 사용자 정의 IP에 직접 연결하는 방법을 설명합니다.
+
+---
+
+## 🧱 기본 구성 요소
+
+| 블록 | 설명 |
+|------|------|
+| **RF Data Converter (RFDC)** | Tile0~Tile3에 ADC/DAC 포함, Mixer/DDC/DUC 기능 |
+| **AXI4-Stream 인터페이스** | `s_axis_data`, `m_axis_data` → 직접 연결 가능 |
+| **사용자 IP (예: CNN 동기화 IP)** | AXI-Stream Slave 또는 Master 역할 수행 |
+
+---
+
+## 🧩 연결 구성 예시
+
+```mermaid
+flowchart TD
+  A[RF Tile ADC Channel] -->|s_axis| B[CDC FIFO or Clock Converter]
+  B --> C[User IP (CNN or DMA Wrapper)]
+  C -->|m_axis| D[RF Tile DAC Channel]
+```
+
+---
+
+## 🛠️ Vivado 설계 단계
+
+### 1️⃣ RFDC IP 설정
+- **Sampling rate**: 2.048 GSPS
+- **Mixer type**: Complex
+- **DDC/DUC**: Enable (IF to BB)
+- **Output Data Width**: 128 bits
+- **Interface Type**: AXI4-Stream
+
+### 2️⃣ Clock Domain 고려
+- RF Tile 클럭: `adc_clk` 또는 `dac_clk` → 일반적으로 >1GHz
+- 사용자 IP: 보통 `250 MHz` PL 클럭 사용
+- **CDC FIFO 또는 AXIS Clock Converter** 필요
+
+### 3️⃣ HDL 연결 예시
+
+```verilog
+// RFDC AXI-Stream → CNN Block (Slave)
+.assign cnn_in_tvalid = rfdc_out_tvalid;
+.assign rfdc_out_tready = cnn_in_tready;
+.assign cnn_in_tdata  = rfdc_out_tdata;
+
+// CNN Block → DAC RFDC (Master)
+.assign dac_in_tvalid = cnn_out_tvalid;
+.assign cnn_out_tready = dac_in_tready;
+.assign dac_in_tdata  = cnn_out_tdata;
+```
+
+---
+
+## ⚠️ 주의 사항
+
+- RF Tile output은 **전용 클럭 도메인** → Clock crossing 반드시 필요
+- `TREADY`를 항상 확인하고, back-pressure flow 지원해야 함
+- `TLAST`는 DUC/DDC에서 자동 생성되지 않음 → optional
+- ADC 채널당 128bit 데이터이므로 **데이터 unpack 구조 주의**
+
+---
+
+## 📚 참고 문서
+
+- UG1390: ZCU216 User Guide
+- PG269: RFDC v2.5 Product Guide
+- PG085: AXI4-Stream Interconnect
+- PG080: AXI DMA
+
+---
+
+> 작성자: Messi  
+> 목적: RFDC ↔ 사용자 IP 간 직접 연결 기반 CNN/OFDM 구조 설계
+
+
 # 🧩 RFDC ↔ AXI-Stream CDC 설계 가이드
 
 ## 📡 목적
