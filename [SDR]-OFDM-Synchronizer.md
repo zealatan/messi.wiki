@@ -1,4 +1,67 @@
 
+# Adaptive Soft Labeling for CNN Synchronizer in Beam Misaligned mmWave Channels
+
+## 🌪️ Motivation: Why Adaptive Labeling in mmWave?
+
+Beam misalignment in mmWave weakens the line-of-sight (LoS) path and increases the dominance of non-line-of-sight (NLoS) reflections. This leads to:
+
+- **Irregular multipath delay profiles**
+- **Expanded and time-varying delay spread**
+- **Increased timing uncertainty**
+
+---
+
+## 🧠 Adaptive Soft Labeling: Concept
+
+Instead of fixed one-hot or Gaussian labels, we use **per-frame adaptive soft labels** derived from the instantaneous Power Delay Profile (PDP):
+
+| Step | Description |
+|------|-------------|
+| 1. Estimate PDP | From autocorrelation of received waveform |
+| 2. Compute center & spread | Delay centroid and variance from PDP |
+| 3. Generate label | Gaussian with `center=peak`, `sigma=spread` |
+
+This reflects uncertainty and allows the CNN to learn robust timing features.
+
+---
+
+## ✅ Benefits in mmWave Environment
+
+| Problem Situation | Adaptive Labeling Effect |
+|-------------------|--------------------------|
+| Weak or no LoS due to misalignment | Considers NLoS peaks probabilistically |
+| Broad multipath delay | Labels distributed over delay range |
+| Unreliable peak location | Label doesn't collapse to a single point |
+| Noise/distortion | Smooth loss landscape → better generalization |
+
+---
+
+## 🔧 Pseudocode
+
+```python
+def estimate_pdp(signal, delay_range=64):
+    autocorr = signal * np.conj(np.roll(signal, delay_range))
+    power = np.abs(autocorr)
+    return power / np.sum(power)
+
+def soft_label_from_pdp(pdp, threshold=0.1):
+    center = np.argmax(pdp)
+    spread = np.sum((np.arange(len(pdp)) - center)**2 * pdp)
+    sigma = np.sqrt(spread)
+    return gaussian_soft_label(center, sigma, len(pdp))
+```
+
+---
+
+## 📄 Suggested Use in Research
+
+For your second paper on CNN-based OFDM synchronizer in beam-misaligned mmWave:
+
+> **Section Title:** Adaptive Soft Labeling Guided by Instantaneous PDP under Beam Misalignment
+
+This explicitly differentiates your method from static label-based CNNs in prior work.
+
+
 # CNN Synchronizer: PDP 기반 Soft Label 설계 및 적용 전략
 
 ## 🔍 PDP는 왜 등장했는가?
