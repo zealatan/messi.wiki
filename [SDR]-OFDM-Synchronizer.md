@@ -1,3 +1,62 @@
+
+# CNN Synchronizer: PDP 기반 Soft Label 설계 및 적용 전략
+
+## 🔍 PDP는 왜 등장했는가?
+
+논문에서는 **multipath 채널 환경에서의 타이밍 정렬의 불확실성**을 고려하기 위해, PDP (Power Delay Profile)를 도입했다.
+
+> “The uncertain range of CIR is estimated from the PDP… This is used to define the search range of the timing offset.”
+
+## ✅ PDP의 활용 목적
+
+| 목적 | 설명 |
+|------|------|
+| Multipath delay 범위 추정 | PDP를 통해 주요 path들이 어느 delay 구간에 분포하는지 확인 |
+| 타이밍 ground truth 불확실성 고려 | 가장 강한 path가 항상 첫 번째는 아님 → 정확한 정답 정의 어려움 |
+| Label 범위 설정 | PDP로부터 얻은 delay spread를 기반으로 soft label 또는 relaxed labeling 범위 설정 |
+| CNN 학습 안정화 | 지나치게 sharp한 label은 overfitting 유발 → PDP 기반 soft label은 학습 안정화에 기여 |
+
+---
+
+## 🧠 PDP와 Soft Label
+
+- PDP 분석 → 주요 path delay 범위: 예) 10~25
+- → CNN label: `one-hot(17)` 대신 `soft-label(center=17, std=3)`
+- → Cross-Entropy 기반 학습에서 유리
+
+---
+
+## 📌 PDP는 실시간인가, 사전 정의인가?
+
+| 항목 | 논문에서의 처리 |
+|------|------------------|
+| 실시간 분석 | ❌ 사용 안 함 |
+| 사전 정의 | ✅ 채널 모델 또는 실험 기반으로 delay 범위 정의 |
+| 이유 | 실시간 PDP 추정은 noisy하고 계산량 높음 |
+| 결과 | 학습용 데이터셋에서 static한 soft-label 범위 사용 |
+
+---
+
+## 💡 향후 확장 가능성: Adaptive PDP Labeling
+
+GNU Radio 기반 실시간 시스템에서는 **adaptive soft label 설계**도 가능하다.
+
+- 실시간 PDP 추정 → delay spread 계산
+- delay spread 넓음 → label std ↑
+- delay spread 좁음 → label std ↓
+- → CNN이 상황에 따라 "uncertainty-aware"하게 학습 가능
+
+---
+
+## 📝 요약
+
+- 논문은 PDP를 **soft labeling의 기준**으로 사용
+- 실시간 PDP 기반 adaptive 학습은 아직 미적용
+- GNU Radio + CNN 시스템에서는 **확장 가능한 연구 아이디어**
+
+
+
+
 논문 계획
 1. 리터리처 리뷰
 2. 채널환경
