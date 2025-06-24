@@ -19,9 +19,6 @@
 ### 🔸 Misalignment 발생 확률
 Poisson process 기반으로, UE와 BS의 misalignment 발생 확률:
 
-p_M^{(i)} = 1 - e^{-\beta^{(i)} \tau}, \quad i \in \{BS, UE\}
-Misalignment 발생 확률:
-
 <p>
   <strong>p<sub>M</sub><sup>(i)</sup> = 1 − e<sup>−β<sup>(i)</sup>·τ</sup>, &nbsp;&nbsp;&nbsp; i ∈ {BS, UE}</strong>
 </p>
