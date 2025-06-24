@@ -13,6 +13,97 @@
 - timing offset error
 - BER vs SNR 
 
+# CNN Synchronizer: MSE vs. Cross-Entropy Loss
+
+## 1. CNN Synchronizer에서 "Waveform 복원"이란?
+
+### ✅ 개념
+- CNN의 출력이 **autocorrelation waveform** (즉, Schmidl-Cox 방식의 metric)을 따라가도록 학습
+- 예: 
+  - Re: \( \Re[r[n] \cdot r^*[n-N/2]] \)
+  - Im: \( \Im[r[n] \cdot r^*[n-N/2]] \)
+  - Metric: \( \frac{|\text{autocorr}|^2}{\text{power}^2} \)
+
+### 🎯 학습 목표
+- CNN이 **correlation-based metric의 모양을 그대로 흉내 내도록 학습**
+
+### 🧨 문제점
+- waveform 자체는 SNR, multipath, CFO 등 환경에 따라 **모양이 심하게 변형됨**
+- 정확한 타이밍 위치에 peak이 있는 보장이 없음
+- 위치가 1~2샘플만 흔들려도 **MSE loss는 큰 penalty 발생**
+- ⇒ **Loss landscape가 sharp**, gradient가 폭주하거나 매우 불안정하게 변함
+
+### 📌 예시
+- 입력: noisy OFDM signal \( r[n] \)
+- Ground truth: autocorrelation waveform
+
+| Sample Index | Ground Truth Metric | CNN Output (MSE Loss) |
+|--------------|---------------------|------------------------|
+| 100 | 1.0 (peak) | 0.95 |
+| 101 | 0.2 | 0.5 |
+| → Loss 증가 | → (0.2 - 0.5)² = 0.09 |
+
+---
+
+## 2. CNN Synchronizer에서 "타이밍 위치를 분류"란?
+
+### ✅ 개념
+- CNN의 출력이 **time axis에 대한 softmax 확률 분포**
+- 모델은 "가장 적절한 타이밍 위치"를 **클래스처럼 예측**
+
+### 🎯 학습 목표
+- CNN이 \( r[n] \)을 보고 "**타이밍 peak은 index 103입니다**"라고 분류하도록 학습
+
+### 🧠 Label은 어떻게 구성?
+- GT가 peak index라면, 그 위치에 `1`, 나머지 `0`
+```python
+target = torch.zeros(N)
+target[peak_index] = 1.0  # One-hot
+```
+- 또는 soft label: 주변도 약간 높게 주는 형태
+
+### ✅ 장점
+- 위치가 살짝 밀려도 cross-entropy loss는 큰 벌을 주지 않음
+- **Loss landscape가 smooth하고 stable**
+- 특히 multipath 채널에서 **더 robust**
+
+### 📌 예시
+- True peak index = 100
+- CNN 출력 (softmax): `[... 0.01, 0.1, 0.82, 0.06, 0.01, ...]`  
+  (Index 98~102)
+
+⇒ 예측이 peak 주변에 몰려있기 때문에 **Cross-Entropy Loss는 낮음**
+
+---
+
+## 🔍 비교 요약표
+
+| 항목 | Waveform 복원 (MSE) | 위치 분류 (Cross-Entropy) |
+|------|---------------------|-----------------------------|
+| 출력 | Re/Im, Metric waveform | Time-domain softmax |
+| Ground Truth | autocorr waveform | one-hot / soft label |
+| Loss 함수 | MSE | Cross Entropy |
+| 민감도 | 위치 shift에 매우 민감 | 주변 위치는 penalty 작음 |
+| 학습 안정성 | 불안정할 수 있음 | 안정적이고 수렴 빠름 |
+| Low SNR 성능 | 매우 취약 | 상대적으로 강인 |
+| Multipath 환경 | waveform 왜곡 → 문제 | peak 위치만 찾으면 OK |
+
+---
+
+## 🎓 결론
+
+✔ MSE는 "모양 복원"에 좋지만, **타이밍 정밀도 확보에는 약함**  
+✔ Cross-Entropy는 "정확한 위치 예측"에 최적화되어 **sync 문제에 더 적합**
+
+CNN synchronizer가 진짜 하고 싶은 일은:
+> **"지금이 sync 타이밍이다!"** 라고 짚어주는 것이지  
+> **"correlation waveform의 형태를 복원"**하는 건 아닙니다.
+
+따라서 다음 단계에서 Cross-Entropy 기반 classification 모델로 전환하면  
+성능, 안정성, 해석 가능성 모두 향상될 수 있습니다.
+
+
+
 # 🔍 Analytical Comparison: Beam Misalignment vs. Low SNR in Synchronization
 
 This section provides mathematical modeling to understand how **beam misalignment** and **low SNR** affect the synchronization behavior of OFDM systems differently.
