@@ -29,34 +29,33 @@ Poisson process 기반으로, UE와 BS의 misalignment 발생 확률:
 ### 🔸 Beam sweeping 타이밍
 - SSB는 4 OFDM 심볼 길이, SSB 버스트는 주기적으로 전송
 - 총 sweeping 시간:
-\[
-T_{\text{sweep}} = T_{\text{sweep,c}} + T_{\text{sweep,r}}
-\]
-\[
-\tau_{\text{sweep}} = \lceil T_{\text{sweep}} / \tau_{\text{SS}} \rceil \cdot \tau_{\text{SS}}
-\]
+<p><strong>T<sub>sweep</sub> = T<sub>sweep,c</sub> + T<sub>sweep,r</sub></strong></p>
+<p><strong>&tau;<sub>sweep</sub> = &lceil;T<sub>sweep</sub> / &tau;<sub>SS</sub>&rceil; &middot; &tau;<sub>SS</sub></strong></p>
+
 
 ### 🔸 Misalignment 지속 시간
-\[
-E[T_M] = \frac{\tau_{\text{sweep}}}{2} + \left(1 - \frac{1}{N_{\text{sweep}}}\right)T_{\text{SS}} + \frac{1}{N_{\text{sweep}}} T_{\text{sweep,r}} + T_{\text{proc}}
-\]
+<p>
+<strong>
+E[T<sub>M</sub>] = &tau;<sub>sweep</sub>/2 + (1 - 1/N<sub>sweep</sub>)T<sub>SS</sub> + (1/N<sub>sweep</sub>) T<sub>sweep,r</sub> + T<sub>proc</sub>
+</strong>
+</p>
+
 
 ### 🔸 Overlapping Misalignment (BS & UE 동시 오류)
-\[
-E[T^{BU}_M] = E[T^{BS}_M] + \frac{E[(T^{UE}_M)^2]}{2 E[T^{BS}_M]}
-\]
-또는 균일 분포 가정 시:
-\[
-E[T_{\text{overlap}}] = \frac{5}{3} E[T_M]
-\]
+<p>
+<strong>
+E[T<sup>BU</sup><sub>M</sub>] = E[T<sup>BS</sup><sub>M</sub>] + E[(T<sup>UE</sup><sub>M</sub>)<sup>2</sup>] / (2 E[T<sup>BS</sup><sub>M</sub>])
+</strong>
+</p>
+<p>
+또는 균일 분포 가정 시: <strong>E[T<sub>overlap</sub>] = (5/3) E[T<sub>M</sub>]</strong>
+</p>
+
 
 ### 🔸 Misalignment Time Fraction
-\[
-\gamma^{(i)} = \beta^{(i)} \cdot E[T_M^{(i)}], \quad i \in \{BS, UE\}
-\]
-\[
-\gamma_{\text{total}} = \gamma_{BS} + \gamma_{UE} - \gamma_{BS} \cdot \gamma_{UE}
-\]
+<p><strong>&gamma;<sup>(i)</sup> = &beta;<sup>(i)</sup> &middot; E[T<sub>M</sub><sup>(i)</sup>], &nbsp;&nbsp; i &isin; {BS, UE}</strong></p>
+<p><strong>&gamma;<sub>total</sub> = &gamma;<sub>BS</sub> + &gamma;<sub>UE</sub> - &gamma;<sub>BS</sub>&middot;&gamma;<sub>UE</sub></strong></p>
+
 
 ---
 
