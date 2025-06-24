@@ -34,11 +34,11 @@ flowchart TD
     RF_ADC[RFDC Tile ADC]
     RF_DAC[RFDC Tile DAC]
 
-    RDMA[matbi_rdma\nDDR → AXIS]
+    RDMA[rdma\nDDR → AXIS]
     FIFO1[FIFO]
     OFDM_IP[Adder / OFDM Receiver / CNN]
     FIFO2[FIFO]
-    WDMA[matbi_wdma\nAXIS → DDR]
+    WDMA[wdma\nAXIS → DDR]
   end
 
   RF_ADC -->|AXI-Stream| RDMA
