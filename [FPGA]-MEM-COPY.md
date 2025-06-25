@@ -1,3 +1,97 @@
+
+# 📦 ZCU102 AXI 및 클럭 설정 가이드 (ZYBO 프로젝트 포팅 기준)
+
+작성일: 2025-06-25
+
+---
+
+## 📘 목적
+
+Zybo Z7-20에서 구성한 AXI 및 클럭 설정을 **ZCU102 (Zynq UltraScale+ MPSoC)** 보드로 **정확히 포팅**하기 위한 설정 매뉴얼입니다. Vivado에서 `Zynq MPSoC` IP 설정, AXI 인터페이스 매핑, PL 클럭 설정 등을 정리합니다.
+
+---
+
+## 🔧 ZCU102에서 Vivado 설정 요약
+
+### 1. ✅ Slave AXI 인터페이스 설정
+
+| 항목 | 설정 |
+|------|------|
+| **AXI HP0 FPD** | ✔️ 활성화 – PL에서 PS DDR로 고속 데이터 전송용 |
+| **M_AXI_GP0** | ✔️ 활성화 – PS에서 PL 제어용 (AXI-lite control) |
+
+이 구성은 Zybo의 `S_AXI_HP0`, `M_AXI_GP0` 설정에 대응됩니다.
+
+---
+
+### 2. ⏱️ PL Fabric Clock 설정
+
+| 항목 | 설정 |
+|------|------|
+| **PL Clock 0 (pl_clk0)** | ✔️ 활성화 |
+| **주파수 설정** | 50 MHz |
+| **클럭 소스** | 기본: RPLL 권장 (범용 AXI용) |
+
+Zybo의 `FCLK_CLK0` 50MHz에 해당하며, AXI DMA나 사용자 로직의 `aclk`로 사용됩니다.
+
+---
+
+### 3. 🔁 인터페이스 연결 흐름
+
+```text
+PL AXI Master (e.g., AXI DMA)
+   → AXI HP0 FPD (Zynq MPSoC PS)
+     → PS DDR (via AXI Interconnect or SmartConnect)
+```
+
+- `aclk` → `pl_clk0`
+- `aresetn` → `pl_resetn0`
+
+---
+
+## 🔄 Zybo ↔ ZCU102 설정 매핑표
+
+| 기능 | Zybo Z7-20 | ZCU102 (Zynq MPSoC) | 비고 |
+|------|-------------|----------------------|------|
+| 고속 DDR Write | `S_AXI_HP0` | `AXI HP0 FPD` | AXI DMA 연결 |
+| PS → PL 제어 | `M_AXI_GP0` | `M_AXI_HPM0_LPD` or `M_AXI_HPM0_FPD` | GP0 우선 사용 |
+| PL 클럭 | `FCLK_CLK0` | `PL0` | 50MHz |
+| 인터페이스 클럭 | `FCLK_CLK0` → `aclk` | `PL0` → `aclk` | 타이밍 동기화 |
+| 인터페이스 리셋 | `FCLK_RESET0_N` | `pl_resetn0` | |
+
+---
+
+## 💡 실무 팁
+
+- ✅ **DDR 컨트롤러 활성화 필수**
+- ✅ AXI 인터페이스의 `aclk`는 반드시 `pl_clk0`과 동일 클럭
+- ✅ Vivado Address Editor에서 HP 포트를 **DDR 주소 영역**에 매핑해야 실제 DMA 동작 가능
+- ✅ Vivado에서 `AXI DMA → AXI HP0` 구조 만들기 위해 `SmartConnect` 또는 `AXI Interconnect` 추천
+
+---
+
+## 🧠 PLL 소스 선택
+
+| PLL | 설명 | 추천 용도 |
+|-----|------|-----------|
+| RPLL | 범용 Routing PLL | ✅ 기본 선택 (AXI, 로직용) |
+| DPLL | DDR 전용 PLL | DDR strict timing 필요 시 |
+| IOPLL | I/O 주변장치용 | SPI/UART 등 low-speed IO |
+
+기본적으로 **PL 클럭 소스는 RPLL 사용**을 권장합니다.
+
+---
+
+## 🧪 다음 작업 추천
+
+- [ ] `AXI DMA → AXI HP0 FPD → DDR` 연결 예제 구성
+- [ ] Vitis에서 `memcpy()` 기반 DDR 메모리 테스트 코드 작성
+- [ ] `XDC` 제약 파일에서 `PL_CLK0` 주파수 명시
+
+---
+
+
+
 ![image](https://github.com/user-attachments/assets/eb3381fe-4be8-44b6-8b3c-42d14115f0e3)
 High performance access to DRAM
 1. data bit width (bus width)
