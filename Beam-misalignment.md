@@ -1,3 +1,82 @@
+# 📡 28GHz mmWave 환경을 반영한 CNN 기반 OFDM 동기화 확장 전략
+
+---
+
+## 🎯 배경
+
+기존 논문(*Lightweight 1-D CNN-based Timing Synchronization*)에서는 TDL 기반 채널만을 가정하여 OFDM timing offset (TO) 동기화를 CNN으로 처리함.  
+하지만 실제 28GHz mmWave 환경은 다음과 같은 특성이 있어 기존 모델로는 일반화가 어렵다:
+
+- Channel sparsity (few dominant paths)
+- Angle dependency (beam alignment critical)
+- Short delay spread (few ns)
+- PDP variation due to beam misalignment
+
+---
+
+## ✅ 확장 전략 요약
+
+| 확장 항목 | 목적 | 방법 |
+|-----------|------|------|
+| **1. CDL 기반 CNN 재학습** | mmWave의 현실적 multipath 구조 반영 | 3GPP TR 38.901의 CDL-A/B 채널 사용 |
+| **2. 실측 PDP 반영** | 실제 환경 기반 generalization 확보 | Testbed에서 측정한 PDP 기반 TO-label 생성 및 학습 |
+
+---
+
+## 🧪 1. 3GPP CDL 채널 모델 기반 CNN 재학습
+
+### 🔸 CDL 모델 특징
+
+- Cluster Delay Line (CDL): 각 클러스터마다 delay, AoA/AoD 존재
+- CDL-A: LOS 환경 (urban micro, mmWave 적용 가능)
+- CDL-B: NLOS 환경
+- Path 구성: `[delay, power, AoA, AoD]` + Doppler 가능
+
+### 🔧 구현 방법
+
+#### ▸ Python
+- [Sionna (NVIDIA)](https://nvlabs.github.io/sionna/): TensorFlow 기반 CDL 시뮬레이터
+- PyTorch에서도 delay/angle 기반 CDL 모델 수동 구성 가능
+
+#### ▸ MATLAB
+- `nrCDLChannel` 함수 사용 (5G Toolbox)
+- `NRChannelModel = nrCDLChannel('CDL-A')`
+
+---
+
+## 📂 2. 실측 PDP 기반 시뮬레이션 및 학습
+
+### 📌 절차
+
+1. **28GHz Testbed에서 PDP 측정**
+   - UPA 기반 beamforming 후 각 beam에 대해 PDP 추출
+   - 저장 형태 예시:  
+     ```text
+     delay(ns)    power(dB)
+     0            -3.2
+     12.5         -10.1
+     22.3         -15.0
+     ```
+
+2. **PDP → Impulse Response 변환**
+   - \( h(\tau) = \sum h_p \cdot \delta(t - \tau_p) \)
+   - Linear scale로 변환: \( h_p = \sqrt{10^{P_dB/10}} \cdot e^{j\phi} \) (랜덤 위상)
+
+3. **TO Ground Truth 생성**
+   - `TO = τ_{strongest path}` 또는 PDP 기반 soft label 생성
+
+4. **CNN 학습용 입력 생성**
+
+```python
+# Pseudo-code
+def generate_training_data(pdp_file, zc):
+    h = load_impulse_response(pdp_file)
+    r = np.convolve(zc, h, mode='full')
+    TO = find_max_energy_delay(h)
+    label = make_soft_label(TO)
+    return r, label
+
+
 # 📡 Beam Misalignment을 고려한 CNN 기반 OFDM 동기화 확장
 
 ---
