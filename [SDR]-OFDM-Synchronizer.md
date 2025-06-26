@@ -1,3 +1,127 @@
+# 📡 Lightweight 1-D CNN 기반 OFDM 동기화 논문 리뷰 정리
+
+## 📝 논문 정보
+
+- **제목**: Lightweight 1-D CNN-based Timing Synchronization for OFDM Systems with CIR Uncertainty
+- **저자**: Chaojin Qing, Shuhai Tang, Xi Cai, Jiafan Wang
+- **arXiv 링크**: [arXiv:2209.06451](https://arxiv.org/abs/2209.06451)
+- **코드 저장소**: https://github.com/qingchj851/CNNTS
+
+---
+
+## 🧠 핵심 아이디어 요약
+
+1. OFDM 동기화를 **classification 문제**로 재정의
+2. CNN이 TO (timing offset)를 예측
+3. 기존 auto/cross correlation + ELM 방식의 한계를 극복
+4. **Relaxed delay** 개념 도입으로 CIR 불확실성에 대한 generalization 강화
+5. Lightweight 구조로 계산량/지연 시간 최소화
+
+---
+
+## 📊 시뮬레이션 설정 요약
+
+### ✅ 공통 파라미터
+
+| 항목             | 값                          |
+|------------------|------------------------------|
+| FFT 크기 `N`     | 128                          |
+| CP 길이 `L_c`    | 32 (`= N/4`)                 |
+| OFDM 심볼 길이 `N_u` | 160 (`= N + L_c`)            |
+| 입력 길이 `M`    | 288 (`= N + N_u`)            |
+| 채널 tap 수 `P`  | 23                           |
+| 최대 multipath delay `τ_P` | 22 (`= P - 1`, Ref [19])   |
+| Relaxed delay `τ_relax` | 27 (`= τ_P + Δτ`, Δτ = 5) |
+
+---
+
+## 🏗️ 학습용 채널 모델 설정
+
+### 🔸 PDP 유형
+- **Exponential decay**
+- PDP decay 계수 `η`는 uniform 분포에서 샘플링:
+  \[
+  η \sim \mathcal{U}(0.01, 0.5)
+  \]
+
+### 🔸 채널 impulse response 예시
+\[
+h(t) = \sum_{p=0}^{P-1} h_p \cdot \delta(t - τ_p), \quad τ_p \in \{0, 1, ..., P-1\}
+\]
+
+### 🔸 Relaxed delay 목적
+- **TO 위치의 다양성**을 학습 데이터에 포함
+- CNN이 다양한 multipath 상황에 대응할 수 있도록 학습
+
+---
+
+## 🧪 테스트용 채널 모델
+
+### 🔸 사용 모델
+- **TDL-A**, **TDL-B**, **TDL-C** (3GPP TR 38.901 기준)
+- **Exponential PDP (unseen decay profile)**
+
+### 🔸 목적
+- CNN이 학습한 범위를 넘어서는 새로운 채널 환경에 대해 **generalization 성능** 확인
+
+---
+
+## 📉 오류 확률 (Error Probability) 정의
+
+### 📌 TO 예측 결과:
+\[
+\hat{τ}_i = \arg \max_j p_i[j]
+\]
+
+### 📌 에러 여부 함수:
+\[
+θ(\hat{τ}_i, τ̃_i) =
+\begin{cases}
+0, & 0 \leq τ̃_i - \hat{τ}_i \leq L_c - τ_{\text{relax}} \\
+1, & \text{otherwise}
+\end{cases}
+\]
+
+→ 즉, 예측값이 정답에서 ±5 샘플 이내이면 **정상**, 벗어나면 **오류**
+
+### 📌 전체 평균 오류 확률:
+\[
+R_{\text{err}} = \frac{1}{N_t} \sum_{i=1}^{N_t} θ(\hat{τ}_i, τ̃_i)
+\]
+
+---
+
+## 📚 Reference [19]의 의미
+
+- **논문**: Z. Xiao et al., *GLRT approach for robust burst packet acquisition in wireless communications*, IEEE TWC, 2013.
+- **핵심 사용 내용**:
+  - Tapped Delay Line (TDL) 채널에서 tap 수가 `P`개일 때,
+  - 최대 delay는 **`τ_P = P - 1`** 으로 설정
+- 본 논문에서는 이를 근거로 `τ_P = 22`로 사용
+
+---
+
+## 📌 정리 요약
+
+| 항목 | 내용 |
+|------|------|
+| 학습 채널 모델 | Exponential PDP, 다양한 η |
+| 테스트 채널 모델 | TDL-A/B/C, Exponential (Unseen) |
+| TO 오차 정의 | 예측과 실제 TO 차이가 5 샘플 이내 → 성공 |
+| Error metric | Hard decision 기반 `θ()` → 평균으로 계산 |
+
+---
+
+## 🧠 추가 확장 가능성
+
+- PDP 기반 soft-label 설계
+- Beam misalignment 시 adaptive σ 조절
+- Soft trigger confidence 출력으로 확장
+- GNU Radio + PyTorch 연동 시 실시간 TO 분석 가능
+
+
+
+
 
 # Adaptive Soft Labeling for CNN Synchronizer in Beam Misaligned mmWave Channels
 
