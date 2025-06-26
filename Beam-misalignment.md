@@ -1,3 +1,65 @@
+# 📡 Beam Misalignment을 고려한 CNN 기반 OFDM 동기화 확장
+
+---
+
+## 🔍 배경: 기존 논문 구조
+
+- 논문: *Lightweight 1-D CNN-based Timing Synchronization for OFDM Systems with CIR Uncertainty*
+- 목표: multipath-induced TO 추정 문제를 CNN classification 문제로 모델링
+- 사용 채널: Exponential PDP, TDL-A/B/C (3GPP 38.901)
+- 고려 요소:
+  - Multipath delay spread
+  - CIR uncertainty
+  - CFO (Carrier Frequency Offset)
+- **미포함 요소**:
+  - Doppler spread
+  - Beam misalignment
+
+---
+
+## ⚠️ Beam Misalignment를 도입하면 발생하는 문제
+
+| 요소 | 영향 |
+|------|------|
+| 📡 Tx/Rx Beam misalignment | Path gain과 첫 도착 경로 지연이 왜곡됨 |
+| ⏱ TO 위치 결정 | 첫 경로의 강도 약화 또는 상실 → detection 실패 |
+| 🌀 Doppler shift | Beam angle과 velocity가 복합적으로 Doppler 분포를 결정 |
+| 🧠 CNN 학습 난이도 | 동일 입력에서 TO가 다르게 나타남 → generalization 악화 |
+
+---
+
+## 🚨 문제 복잡도 증가 요약
+
+| 추가 조건 | 증가하는 변수 (DoF) |
+|------------|----------------------|
+| Beam misalignment | Tx/Rx 각도 (`θ_tx`, `θ_rx`), beamwidth, array gain |
+| Doppler effect | 각 경로별 `f_D`, 이동속도, 방향 |
+| Channel uncertainty | PDP profile (η), path 수, delay spread |
+| ⇒ Total DoF | ≥ 6개 이상, joint distribution 학습 필요 |
+
+---
+
+## 🧠 CNN Sync 확장을 위한 전략
+
+### ✅ 1. Curriculum Learning
+- Stage-wise 학습: aligned → misaligned → fast-fading 순차 학습
+- → CNN이 안정적으로 feature extraction을 유지하도록 유도
+
+### ✅ 2. Input에 Beam Angle 정보 추가
+- Input = `[signal, θ_tx, θ_rx]`
+- → CNN이 입력 채널의 angular condition을 인식하고 판단
+
+### ✅ 3. Validity-aware Output 구조
+- Output: `p(TO)`, `p(validity)`
+  - TO: softmax 또는 soft-regression
+  - Validity: "이번 프레임에서 유효한 TO가 존재하는가?"
+
+### ✅ 4. Label 구조 확장
+- 기존 one-hot/soft-label → `soft label + confidence mask`
+- 예시:
+  ```python
+  t_i = gaussian_soft_label(center=TO, sigma=delay_spread)
+  v_i = 1 if SNR > threshold and beam aligned else 0
 
 # 📱 Beam Misalignment in 3GPP mmWave NR: 리뷰 및 기술 분석
 
