@@ -158,3 +158,121 @@ Memory Mismatch: m00_axi : @0x00000400 : Expected 0x02 -> Got 0x01
 - **개선점**:
   - coverage assertion 또는 UVM 방식으로 확장 고려
   - stress/random test case 추가 시 유용
+
+
+
+# AXI VIP 기반 Master/Slave 구성 완전 정리
+
+## 1. 전체 구성 개요
+
+현재 AXI 기반 DMA 시스템은 다음과 같이 VIP 및 DUT가 연결되어 구성된다:
+
+### 구성 요소
+- **DUT (matbi_dma_ip_top)**
+  - Master AXI Memory Interface: `m00_axi_*`
+  - AXI-Lite Slave Control Interface: `s_axi_control_*`
+- **Master VIP (control_matbi_dma_ip_vip)**
+  - AXI-Lite Master 역할: `m_axi_*`
+- **Slave VIP (slv_m00_axi_vip)**
+  - Full AXI Slave 역할: `s_axi_*`
+- **AXI Memory Model**
+  - `slv_m00_axi_vip_slv_mem_t m00_axi` 인스턴스에서 연결
+
+## 2. 왜 Control은 Master고 Memory는 Slave인가?
+
+### AXI-Lite Control (Master VIP -> DUT)
+- VIP가 **Master** 역할
+- DUT의 레지스터 맵에 **write/read 명령을 issue**
+- `blocking_write_register`, `read_register` task로 제어
+
+### AXI Memory Stream (DUT -> Slave VIP)
+- DUT의 `m00_axi_*` 인터페이스가 **Master**
+- Slave VIP는 Full AXI 프로토콜 지원
+- VIP 메모리 모델은 DUT로부터의 burst request를 수신하고 응답함
+
+정리:
+- **AXI-Lite**는 컨트롤 → 제어명령을 주기 때문에 VIP가 Master
+- **AXI Full**은 메모리 interface → DUT가 데이터를 push/pull하므로 DUT가 Master
+
+---
+
+## 3. VIP 코드 구조 요약
+
+### (1) Control Write (blocking)
+```systemverilog
+task automatic blocking_write_register (input bit [31:0] addr_in, input bit [31:0] data);
+  axi_transaction   wr_xfer;
+  wr_xfer = ctrl.wr_driver.create_transaction("wr_xfer");
+  wr_xfer.set_driver_return_item_policy(XIL_AXI_PAYLOAD_RETURN);
+  assert(wr_xfer.randomize() with {addr == addr_in;});
+  wr_xfer.set_data_beat(0, data);
+  ctrl.wr_driver.send(wr_xfer);
+  ctrl.wr_driver.wait_rsp(wr_rsp);
+endtask
+```
+
+### (2) Control Read (blocking)
+```systemverilog
+task automatic read_register (input bit [31:0] addr, output bit [31:0] rddata);
+  axi_transaction   rd_xfer;
+  rd_xfer = ctrl.rd_driver.create_transaction("rd_xfer");
+  rd_xfer.set_addr(addr);
+  rd_xfer.set_driver_return_item_policy(XIL_AXI_PAYLOAD_RETURN);
+  ctrl.rd_driver.send(rd_xfer);
+  ctrl.rd_driver.wait_rsp(rd_rsp);
+  rddata = rd_rsp.get_data_beat(0);
+endtask
+```
+
+### (3) Backdoor Memory Write
+```systemverilog
+task backdoor_memory_write_byte (input int unsigned addr, input byte unsigned data);
+  int unsigned aligned_offset;
+  bit [DATA_WIDTH-1:0] bus_data;
+  bit [STRB_WIDTH-1:0] bus_strb;
+  aligned_offset = addr[LOG2(DATA_WIDTH_BYTES)-1:0];
+  bus_data = data << (8 * aligned_offset);
+  bus_strb = 1'b1 << aligned_offset;
+  m00_axi.mem_model.backdoor_memory_write(base_addr, bus_data, bus_strb);
+endtask
+```
+
+### (4) Backdoor Memory Read
+```systemverilog
+task backdoor_memory_read_byte (input int unsigned addr, output byte unsigned data);
+  int unsigned aligned_offset;
+  bit [DATA_WIDTH-1:0] bus_data;
+  aligned_offset = addr[LOG2(DATA_WIDTH_BYTES)-1:0];
+  bus_data = m00_axi.mem_model.backdoor_memory_read(base_addr);
+  data = bus_data[(8 * aligned_offset) +: 8];
+endtask
+```
+
+---
+
+## 4. 주요 신호 연결도 정리
+
+- `inst_dut` 내부에서는 `m00_axi_*` → `VIP Slave`로 연결
+- `s_axi_control_*`는 `VIP Master`에서 drive됨
+
+---
+
+## 5. 실제 실험/테스트 시 유의점
+
+- **모델 스케일링**: Simulation에서 학습된 모델의 스케일이 실제 USRP signal scale과 맞지 않으면 동작하지 않음 → sim-to-real gap
+- **VIP Transaction Debug**: `rd_rsp.get_data_beat()`, `wr_xfer.set_data_beat()` 등 사용시 디버깅 주의
+- **AXI FSM 분석**: DUT에서 `AWREADY`, `WREADY`, `BVALID` 타이밍 등 실제 파형 분석이 중요
+
+---
+
+## 6. 다음 확장 아이디어
+
+- FSM 상태 추적해서 AXI Master DUT 상태 도식화
+- USRP에서 수신된 scale normalization 기법 적용
+- AXI Burst vs Lite 성능비교
+- 실제 CNN inference 접목 시점에서의 `stream interface` 처리 전략
+
+---
+
+이 문서는 VIP 기반 AXI 구성 및 DUT 연동의 전체 맥락을 이해하고 디버깅할 수 있도록 작성되었습니다. 실시간 디버깅이나 Trace 분석이 필요하면 Vivado ILA, Simulation Waveform 활용을 고려하세요.
+
