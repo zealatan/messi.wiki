@@ -1,4 +1,96 @@
 
+# matbi_dma_ip_top RTL Module 분석
+
+이 코드는 AXI4 + AXI4-Lite 인터페이스 기반의 DMA IP (`matbi_dma_ip_top`)를 정의하는 상위 RTL 설계이다. 주요 역할은 다음과 같다:
+
+---
+
+## ✅ 1. 모듈 구조 요약
+
+```verilog
+module matbi_dma_ip_top #(...)
+(
+  input ap_clk,
+  input ap_rst_n,
+  // AXI Master
+  // AXI Lite Slave
+  ...
+);
+```
+
+### 주요 서브모듈
+- `matbi_dma_ip_control_s_axi`: AXI-Lite 기반 제어 레지스터 인터페이스
+- `matbi_dma_wrapper`: 실제 데이터 이동 수행하는 핵심 DMA 모듈
+- `matbi_sync_fifo`: RDMA → WDMA 간 파이프라인을 위한 FIFO
+- `matbi_axis_adder`: (선택사항) stream 내에서 값 더하기 연산 수행
+
+---
+
+## ✅ 2. 주요 포트 설명
+
+### 🟦 AXI4 인터페이스 (m00_axi)
+- `m00_axi_awvalid`, `awaddr`, `awid`, ...: Write Address 채널
+- `m00_axi_wvalid`, `wdata`, ...: Write Data 채널
+- `m00_axi_bvalid`, ...: Write Response 채널
+- `m00_axi_arvalid`, `araddr`, ...: Read Address 채널
+- `m00_axi_rvalid`, `rdata`, ...: Read Data 채널
+
+### 🟧 AXI4-Lite 인터페이스 (s_axi_control)
+- 제어용 인터페이스 (`ap_start`, `ap_done`, `interrupt` 포함)
+
+### 🟨 스트림 인터페이스
+- `out_r_din`, `out_r_write`, `out_r_full_n`: RDMA로부터 받은 스트림
+- `in_r_dout`, `in_r_read`, `in_r_empty_n`: WDMA로 보낼 스트림
+
+---
+
+## ✅ 3. 동작 흐름 요약
+
+### 기본 플로우
+
+1. PS가 AXI4-Lite로 `ap_start` 및 `rdma_mem_ptr`, `wdma_mem_ptr` 설정
+2. `matbi_dma_wrapper`가 해당 주소로 RDMA/WDMA 동작 시작
+3. 중간 데이터는 `matbi_sync_fifo`를 통해 버퍼링
+4. Optional하게 `matbi_axis_adder`로 중간 연산 수행 가능
+5. 완료 후 `ap_done`, `ap_ready` 등의 시그널이 AXI-Lite로 반환됨
+
+---
+
+## ✅ 4. Conditional Logic
+
+```verilog
+`ifdef BYPASS_RDMA_TO_WDMA_DATA
+    → FIFO만으로 직접 연결
+`else
+    → Adder 통과 후 FIFO 연결
+```
+
+즉, 기능 테스트 시엔 Adder 없이 bypass 가능. 실제 기능 확장 시엔 중간 처리 삽입 가능.
+
+---
+
+## ✅ 5. 제어 레지스터 맵 (`matbi_dma_ip_control_s_axi`)
+
+- `ap_start`, `ap_done`: 실행 제어
+- `rdma_transfer_byte`, `rdma_mem_ptr`: 읽기 설정
+- `wdma_transfer_byte`, `wdma_mem_ptr`: 쓰기 설정
+- `value_to_add`: Adder 블록용 상수 값
+
+---
+
+## 🧠 정리
+
+| 구성 요소 | 설명 |
+|-----------|------|
+| `control_s_axi` | AXI-Lite control interface |
+| `wrapper` | AXI master 기반 RDMA/WDMA 수행 |
+| `adder`, `fifo` | 중간 stream 연산 + buffer |
+| ✅ 확장성 | stream 삽입 처리 or FIFO depth 변경으로 유연한 아키텍처 설계 가능 |
+
+이 구조는 RFSoC의 PL 영역에서 직접적인 memory-to-memory DMA를 제어하기 위한 실전형 HDL 템플릿이며, AXI 기반 DNN inference pipeline에도 재사용 가능하다.
+
+
+
 # `dma_ip_tb` Testbench 분석
 
 > ✅ 목적:  
