@@ -1,5 +1,5 @@
 
-# matbi_dma_ip_top RTL Module 분석
+# dma_ip_top RTL Module 분석
 
 이 코드는 AXI4 + AXI4-Lite 인터페이스 기반의 DMA IP (`matbi_dma_ip_top`)를 정의하는 상위 RTL 설계이다. 주요 역할은 다음과 같다:
 
