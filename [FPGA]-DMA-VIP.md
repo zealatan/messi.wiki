@@ -2,7 +2,7 @@
 # `matbi_dma_ip_tb` Testbench 분석
 
 > ✅ 목적:  
-> MATBI DMA IP (`matbi_dma_ip_top`)가 AXI-Lite 제어 및 AXI-MM 인터페이스를 통해  
+> DMA IP (`dma_ip_top`)가 AXI-Lite 제어 및 AXI-MM 인터페이스를 통해  
 > 데이터를 정상적으로 복사하고, 연산(addition)을 수행하는지 검증하기 위한 시뮬레이션 환경을 구성.
 
 ---
@@ -23,7 +23,7 @@ parameter USER_RDMA_ADDR = 0;
 
 ---
 
-## 2. MATBI DMA IP Register Map
+## 2.  DMA IP Register Map
 
 | 이름 | 주소 오프셋 | 설명 |
 |------|-------------|------|
@@ -39,13 +39,13 @@ parameter USER_RDMA_ADDR = 0;
 ## 3. DUT 및 VIP 인스턴스
 
 ```verilog
-matbi_dma_ip_top  inst_dut;
-control_matbi_dma_ip_vip  inst_control_matbi_dma_ip_vip;
+dma_ip_top  inst_dut;
+control_dma_ip_vip  inst_control_dma_ip_vip;
 slv_m00_axi_vip  inst_slv_m00_axi_vip;
 ```
 
-- `matbi_dma_ip_top`: 실제 DMA IP
-- `control_matbi_dma_ip_vip`: AXI-Lite 마스터 (제어용)
+- `dma_ip_top`: 실제 DMA IP
+- `control_dma_ip_vip`: AXI-Lite 마스터 (제어용)
 - `slv_m00_axi_vip`: AXI-MM 슬레이브 + 메모리 모델
 
 ---
