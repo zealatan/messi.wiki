@@ -8,7 +8,7 @@
 ## ✅ 1. 모듈 구조 요약
 
 ```verilog
-module matbi_dma_ip_top #(...)
+module dma_ip_top #(...)
 (
   input ap_clk,
   input ap_rst_n,
@@ -19,10 +19,10 @@ module matbi_dma_ip_top #(...)
 ```
 
 ### 주요 서브모듈
-- `matbi_dma_ip_control_s_axi`: AXI-Lite 기반 제어 레지스터 인터페이스
-- `matbi_dma_wrapper`: 실제 데이터 이동 수행하는 핵심 DMA 모듈
-- `matbi_sync_fifo`: RDMA → WDMA 간 파이프라인을 위한 FIFO
-- `matbi_axis_adder`: (선택사항) stream 내에서 값 더하기 연산 수행
+- `dma_ip_control_s_axi`: AXI-Lite 기반 제어 레지스터 인터페이스
+- `dma_wrapper`: 실제 데이터 이동 수행하는 핵심 DMA 모듈
+- `sync_fifo`: RDMA → WDMA 간 파이프라인을 위한 FIFO
+- `axis_adder`: (선택사항) stream 내에서 값 더하기 연산 수행
 
 ---
 
@@ -49,9 +49,9 @@ module matbi_dma_ip_top #(...)
 ### 기본 플로우
 
 1. PS가 AXI4-Lite로 `ap_start` 및 `rdma_mem_ptr`, `wdma_mem_ptr` 설정
-2. `matbi_dma_wrapper`가 해당 주소로 RDMA/WDMA 동작 시작
-3. 중간 데이터는 `matbi_sync_fifo`를 통해 버퍼링
-4. Optional하게 `matbi_axis_adder`로 중간 연산 수행 가능
+2. `dma_wrapper`가 해당 주소로 RDMA/WDMA 동작 시작
+3. 중간 데이터는 `sync_fifo`를 통해 버퍼링
+4. Optional하게 `axis_adder`로 중간 연산 수행 가능
 5. 완료 후 `ap_done`, `ap_ready` 등의 시그널이 AXI-Lite로 반환됨
 
 ---
