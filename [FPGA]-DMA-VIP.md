@@ -1,5 +1,5 @@
 
-# `matbi_dma_ip_tb` Testbench 분석
+# `dma_ip_tb` Testbench 분석
 
 > ✅ 목적:  
 > DMA IP (`dma_ip_top`)가 AXI-Lite 제어 및 AXI-MM 인터페이스를 통해  
