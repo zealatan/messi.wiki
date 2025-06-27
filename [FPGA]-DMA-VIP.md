@@ -69,7 +69,7 @@ module dma_ip_top #(...)
 
 ---
 
-## ✅ 5. 제어 레지스터 맵 (`matbi_dma_ip_control_s_axi`)
+## ✅ 5. 제어 레지스터 맵 (`dma_ip_control_s_axi`)
 
 - `ap_start`, `ap_done`: 실행 제어
 - `rdma_transfer_byte`, `rdma_mem_ptr`: 읽기 설정
