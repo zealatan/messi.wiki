@@ -1,3 +1,126 @@
+<html>
+<body>
+<!--StartFragment--><html><head></head><body><h1>SS Block (SSB) in a Nutshell</h1>
+<h2>What is SSB for?</h2>
+<p>SS Block (Synchronization Signal Block) carries specific signals required to establish <strong>downlink synchronization</strong> in NR (New Radio).</p>
+<h2>Components of SSB:</h2>
+<ul>
+<li>
+<p><strong>PSS</strong>: Primary Synchronization Signal</p>
+</li>
+<li>
+<p><strong>SSS</strong>: Secondary Synchronization Signal</p>
+</li>
+<li>
+<p><strong>PBCH</strong>: Physical Broadcast Channel (including PBCH DMRS and data)</p>
+</li>
+</ul>
+<h2>Frequency Domain Placement</h2>
+<ul>
+<li>
+<p><strong>Variable / Configurable</strong>: SSB does <strong>not</strong> need to be located at the center frequency.</p>
+</li>
+</ul>
+<h2>SSB Transmission Periodicity</h2>
+<ul>
+<li>
+<p>Can be: <code inline="">5ms</code>, <code inline="">10ms</code>, <code inline="">20ms</code>, <code inline="">40ms</code>, <code inline="">80ms</code>, or <code inline="">160ms</code></p>
+</li>
+<li>
+<p><strong>Default / most common</strong>: <code inline="">20ms</code></p>
+</li>
+</ul>
+<h2>Maximum Number of Consecutive SSBs</h2>
+<ul>
+<li>
+<p><strong>FR1</strong> (below 6GHz): 4 or 8</p>
+</li>
+<li>
+<p><strong>FR2</strong> (above 6GHz): 64</p>
+</li>
+</ul>
+<h2>Main Purpose of Consecutive SSBs</h2>
+<ul>
+<li>
+<p><strong>Beam Management</strong>: Each SSB can be transmitted using a different beam.</p>
+</li>
+</ul>
+<h2>RRC Parameters</h2>
+<ul>
+<li>
+<p><code inline="">ssb-PositionsInBurst</code></p>
+</li>
+<li>
+<p><code inline="">ssb-periodicityServingCell</code></p>
+</li>
+</ul>
+<hr>
+<h1>SS Block in Detail</h1>
+<h2>Concept</h2>
+<p>SS Block includes both Synchronization Signals (PSS/SSS) and PBCH. They always move and transmit together as a block.</p>
+<h3>Contents:</h3>
+<ul>
+<li>
+<p><strong>Synchronization Signals</strong>: PSS, SSS</p>
+</li>
+<li>
+<p><strong>PBCH</strong>: DMRS + Payload</p>
+</li>
+</ul>
+<h2>LTE vs NR SSB</h2>
+
+Feature | LTE | NR
+-- | -- | --
+PSS/SSS Periodicity | Every 5ms | Jointly transmitted
+PBCH Periodicity | Every 10ms | Together with PSS/SSS
+Time-Domain Patterns | Fixed | Multiple patterns
+
+
+<hr>
+<h1>Remarks</h1>
+<ul>
+<li>
+<p>SS Block is central to synchronization and beam selection</p>
+</li>
+<li>
+<p>Configuration flexibility allows for tailored design in both FR1 and FR2</p>
+</li>
+<li>
+<p>Bitmap-based approach supports efficient resource usage and gNB-side optimization</p>
+</li>
+</ul>
+<h2>Why SSB Synchronization Must Succeed</h2>
+<ul>
+<li>
+<p><strong>UE must successfully detect at least one SSB</strong> to decode PBCH and read the MIB</p>
+</li>
+<li>
+<p>Without successful synchronization to any SSB, <strong>initial access to the NR cell fails</strong></p>
+</li>
+<li>
+<p>Beam sweeping increases spatial coverage, but <strong>if the UE is misaligned to all beams</strong>, synchronization fails</p>
+</li>
+<li>
+<p>Thus, improving synchronization robustness under beam misalignment (e.g., via deep learning) is <strong>crucial for initial connectivity</strong>, especially in mmWave systems</p>
+</li>
+</ul>
+<hr>
+<h1>Reference: 3GPP Specs</h1>
+<ul>
+<li>
+<p>38.213 - 4.1: SSB Structure, Indexing, Timing</p>
+</li>
+<li>
+<p>38.331: RRC Parameters</p>
+</li>
+<li>
+<p>38.211 / 38.101: Frequency, SCS, Physical Layer</p>
+</li>
+</ul></body></html><!--EndFragment-->
+</body>
+</html>
+
+
 🎯 SSB Beam Sweeping에서 Synchronization 성공은 필수인가?
 🔑 정답: "Yes, 반드시 성공해야 한다."
 → 최소한 하나 이상의 SSB에 대한 동기화가 성공하지 않으면,
